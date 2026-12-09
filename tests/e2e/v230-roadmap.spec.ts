@@ -175,3 +175,29 @@ test('deadline reminders sort chronologically and mark each near-deadline state'
  await page.emulateMedia({reducedMotion:'reduce'});
  await expect(list.locator('.reminder-today svg')).toHaveCSS('animation-name','none');
 });
+
+
+test('compact file preparation reaches Complete in two versioned advances without closing the jobsheet',async({page})=>{
+ let job=makeJob(916,'Compact workflow job',localDate(1));
+ const expected=['Preparing Master Files','Set Files - Ready to Print'];
+ let calls=0;
+ await page.route('**/api/bootstrap*',r=>r.fulfill({json:bootstrap([job])}));
+ await page.route('**/api/jobs/916/progress',r=>{
+  expect(calls).toBeLessThan(2);
+  expect(r.request().postDataJSON()).toMatchObject({status:expected[calls],compact:true,version:job.version});
+  job={...job,status:expected[calls++],version:job.version+1};
+  return r.fulfill({json:{job}});
+ });
+ await page.goto('/');await openAllJobs(page);
+ const row=page.locator('.job-panel tbody tr').filter({hasText:'Compact workflow job'});
+ const next=row.getByRole('button',{name:'Advance Compact workflow job'});
+ await expect(row.locator('.status')).toHaveText('Confirmation');
+ await next.click();
+ await expect(row.locator('.status')).toHaveText('Master & Set');
+ await expect(next).toBeEnabled();
+ await next.click();
+ await expect(row.locator('.status')).toHaveText('Complete');
+ await expect(row.locator('.mini-progress i.filled')).toHaveCount(3);
+ await expect(next).toContainText('Close jobsheet');
+ expect(calls).toBe(2);
+});
