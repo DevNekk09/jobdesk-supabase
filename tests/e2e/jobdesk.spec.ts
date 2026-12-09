@@ -284,6 +284,10 @@ test('fast refresh guard does not make a duplicate bootstrap request on immediat
 });
 
 test('designer-only navigation omits Production and retains Settings',async({page,isMobile})=>{
+ const member={id:31,name:'Designer Test',role:'Designer',email:'designer@test.invalid',active:true};
+ const desk={id:50,name:member.name,owner_user_id:31,sort_order:1};
+ await page.route('**/api/bootstrap*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({...emptyWorkspace,users:[member],spaces:[desk]})}));
+ await page.reload();
  await expect(page.locator('nav.ksl-dock')).toBeVisible();
  if(isMobile)await page.getByRole('button',{name:'Open job spaces'}).click();
  const sidebar=page.locator('aside.sidebar');

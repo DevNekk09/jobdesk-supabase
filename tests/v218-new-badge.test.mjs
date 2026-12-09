@@ -17,6 +17,6 @@ test('NEW badge uses Malaysia calendar date of immutable creation timestamp',()=
  assert.match(page,/86400000-\(\(Date\.now\(\)\+28800000\)%86400000\)\+100/);
  assert.match(page,/document\.addEventListener\('visibilitychange',update\)/);
  assert.match(page,/window\.addEventListener\('focus',update\)/);
- assert.equal(page.split('className="job-new-label"').length-1,3);
+ assert.equal(page.split('className="job-new-label"').length-1,1,'designer jobsheet is the only remaining badge surface');
  assert.match(dates,/timeZone:myt/);
 });
