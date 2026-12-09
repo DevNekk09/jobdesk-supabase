@@ -1,0 +1,3 @@
+# V3.6.6 — Smart Deadline Window (Option A)
+
+Keep jobsheet name, order date and delivery date only. Derived artwork target (Mon–Fri; no holiday/shift/capacity calendar) counts business days after order through delivery inclusive. 0–1 day = immediate, 2–4 = one day, 5–8 = two days, 9+ = three days. Existing delivery dates, workflows, DB, Admin PIN, APIs and delivery filters stay intact. New artwork radar and top five pending queue respect selected delivery month (all by default); ready/closed/legacy handed-off jobs excluded. Radar click opens matching targets; date estimate shown in add/edit and details. No new database fields or guarantee of production capacity. Full CI must pass before publishing.

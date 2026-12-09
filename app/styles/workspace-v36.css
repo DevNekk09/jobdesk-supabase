@@ -7,3 +7,17 @@
 .apple-job-modal .job-primary-actions{position:sticky;bottom:0;z-index:2;background:#f4f6f3;padding:5px 0;box-shadow:0 -5px 12px #f4f6f3}
 .v30-utility-list button:focus-visible,.v36-board-toolbar input:focus-visible,.v36-notification-tools button:focus-visible{outline:2px solid #567e5b;outline-offset:2px}
 @media(max-width:600px){.v30-utility-list button{min-height:44px}.v36-board-toolbar{padding:10px}.v36-notification-tools .v30-view-switch button{min-height:40px}.apple-job-modal .apple-job-tools .job-priority-switch,.apple-job-modal .apple-job-tools>.job-undo-action{min-height:65px}}
+
+/* V3.6.6: compact derived artwork targets; no new stored fields. */
+.artwork-target{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #d5e3d4;border-radius:12px;background:#edf5eb;color:#35583e;margin:6px 0;min-width:0}
+.artwork-target>svg{width:20px;height:20px;flex:none;margin-top:3px}.artwork-target>div{display:grid;gap:3px;min-width:0}.artwork-target small,.artwork-target span{font-size:.72rem;line-height:1.4}.artwork-target strong{font-size:1rem;font-weight:700}.artwork-target .artwork-method{opacity:.8;font-size:.65rem}
+.artwork-target.artwork-immediate{background:#fff1e4;border-color:#efd1b3;color:#81501d}
+.artwork-radar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 14px 12px}
+.artwork-radar-cell{border:0;border-radius:12px;text-align:left;min-width:0;padding:10px;cursor:pointer;min-height:68px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.artwork-radar-cell strong{font-size:1.35rem;line-height:1.1;font-variant-numeric:tabular-nums}.artwork-radar-cell span{display:flex;align-items:center;justify-content:space-between;gap:2px;font-size:.68rem;font-weight:600}.artwork-radar-cell svg{width:12px;height:12px;flex:none}.artwork-radar-cell:focus-visible{outline:2px solid #35583e;outline-offset:2px}
+.artwork-overdue{color:#9b3939}.artwork-today{color:#96521f}.artwork-tomorrow{color:#806a1e}.artwork-upcoming{color:#3f7148}
+.artwork-radar-cell.artwork-overdue{background:#f9eaea}.artwork-radar-cell.artwork-today{background:#fcebdd}.artwork-radar-cell.artwork-tomorrow{background:#faf3d8}.artwork-radar-cell.artwork-upcoming{background:#e9f2e8}
+.artwork-queue-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #e1e8df}.artwork-queue-head h3{margin:0;font-size:.88rem}.artwork-queue-head p{margin:3px 0 0;font-size:.72rem;color:#607365}
+.artwork-row-target{display:block;font-size:.68rem;font-weight:600;line-height:1.45;margin-top:3px}.artwork-filter-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 14px;font-size:.75rem;background:#edf5eb;color:#35583e}
+@media(max-width:1200px){.artwork-radar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px) and (min-width:701px){.artwork-radar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
