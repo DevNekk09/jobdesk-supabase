@@ -30,7 +30,7 @@ test('server returning another writer version suppresses unsafe undo',async({pag
  await page.getByRole('button',{name:'Advance Stability job'}).click();
  await expect(page.locator('.job-save-feedback')).toContainText('Progress updated');
  await expect(page.locator('.v30-toast-undo')).toHaveCount(0);
- await expect(page.locator('.ticket-progress')).toContainText('Master Files Ready');
+ await expect(page.locator('.ticket-progress')).toContainText('Master & Set');
 });
 test('closing details during save never reopens the modal',async({page})=>{
  let current=job,release!:()=>void;
@@ -39,12 +39,12 @@ test('closing details during save never reopens the modal',async({page})=>{
  await page.route('**/api/jobs/991/progress',async r=>{await pending;current={...job,status:'Preparing Master Files',version:2};await r.fulfill({json:{job:current}})});
  await page.locator('.v30-focus .focus-today').click();
  await page.locator('.job-panel .job-link').click();
- await page.getByRole('button',{name:'Start master files',exact:true}).click();
+ await page.getByRole('button',{name:'Start Master & Set',exact:true}).click();
  await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
  release();
  await expect(page.locator('.job-save-feedback')).toContainText('Jobsheet updated');
  await expect(page.getByRole('dialog')).toHaveCount(0);
- await expect(page.locator('.ticket-progress')).toContainText('Preparing Master Files');
+ await expect(page.locator('.ticket-progress')).toContainText('Master & Set');
 });
 test('board totals include nonrendered matching jobs and empty stages can hide',async({page})=>{
  const jobs=Array.from({length:25},(_,i)=>({...job,id:991+i,name:'Board job '+i}));
@@ -52,7 +52,7 @@ test('board totals include nonrendered matching jobs and empty stages can hide',
  await page.locator('.v30-focus .focus-today').click();
  await page.getByRole('button',{name:'Board',exact:true}).click();
  await expect(page.locator('.v36-board-toolbar')).toContainText('20 of 25 jobs shown');
- await expect(page.locator('.v30-board-column h3').filter({hasText:'Confirmed'})).toContainText('25');
+ await expect(page.locator('.v30-board-column h3').filter({hasText:'Confirmation'})).toContainText('25');
  await page.getByRole('checkbox',{name:'Hide empty stages'}).check();
  await expect(page.locator('.v30-board-column')).toHaveCount(1);
 });

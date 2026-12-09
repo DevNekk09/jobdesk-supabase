@@ -23,7 +23,7 @@ test('V3 focus, view switcher, global search, notifications and versioned undo',
  await expect(page.locator('.job-save-feedback')).toContainText('Progress updated');
  await page.locator('.v30-toast-undo').click();
  await expect.poll(()=>undoCalls).toBe(1);
- await expect(list.locator('.ticket-progress')).toContainText('Confirmed');
+ await expect(list.locator('.ticket-progress')).toContainText('Confirmation');
  await page.getByRole('button',{name:'Global search',exact:true}).click();
  await page.getByRole('textbox',{name:'Search all workspace jobs'}).fill('regression');
  await expect(page.locator('.v30-utility-list button')).toContainText('V3 regression job');

@@ -62,7 +62,7 @@ test('V2.3 one-tap next progress saves a versioned request only once',async({pag
  await page.route('**/api/bootstrap*',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(bootstrap([job]))}));
  await page.route('**/api/jobs/911/progress',r=>{
   calls++;expect(r.request().method()).toBe('POST');
-  expect(r.request().postDataJSON()).toMatchObject({version:1,status:'Preparing Master Files'});
+  expect(r.request().postDataJSON()).toMatchObject({version:1,status:'Preparing Master Files',compact:true});
   job={...job,status:'Preparing Master Files',version:2};
   return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({job})});
  });
@@ -71,7 +71,7 @@ test('V2.3 one-tap next progress saves a versioned request only once',async({pag
  const next=row.getByRole('button',{name:'Advance Advance this file'});
  await expect(next).toBeVisible();
  await next.evaluate(el=>{(el as HTMLButtonElement).click();(el as HTMLButtonElement).click()});
- await expect(row).toContainText('Preparing Master Files');
+ await expect(row).toContainText('Master & Set');
  await expect(page.getByText('Progress updated')).toBeVisible();
  expect(calls).toBe(1);
 });
@@ -86,7 +86,7 @@ test('V2.3 version conflict reports and refreshes instead of overwriting another
  await page.goto('/');await openAllJobs(page);
  await page.getByRole('button',{name:'Advance Conflict example'}).click();
  await expect(page.getByText(/updated in another browser/)).toBeVisible();
- await expect(page.locator('.job-panel tbody tr').filter({hasText:'Conflict example'})).toContainText('Master Files Ready');
+ await expect(page.locator('.job-panel tbody tr').filter({hasText:'Conflict example'})).toContainText('Master & Set');
  expect(count).toBe(1);
 });
 test('V2.3 production handover retains source desk and updates without duplicates',async({page})=>{
@@ -131,7 +131,7 @@ test('undo progress uses the current version and keeps invoice reference hidden'
  await page.route('**/api/jobs/940',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({job,activity:[]})}));
  await page.route('**/api/jobs/940/undo-progress',r=>{
   calls++;expect(r.request().postDataJSON()).toMatchObject({version:1});
-  job={...job,status:'Preparing Master Files',version:2};
+  job={...job,status:'Confirmed',version:2};
   return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({job})});
  });
  await page.goto('/');await openAllJobs(page);
@@ -140,9 +140,9 @@ test('undo progress uses the current version and keeps invoice reference hidden'
  await expect(page.locator('[role="dialog"]')).not.toContainText('INV-TEST-940');
  await page.getByRole('button',{name:'Undo progress',exact:true}).click();
  await page.getByRole('button',{name:'Confirm',exact:true}).click();
- await expect(page.getByRole('button',{name:'Undo progress',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Undo progress',exact:true})).toHaveCount(0);
  await expect.poll(()=>calls).toBe(1);
- await expect(page.locator('.job-panel tbody')).toContainText('Preparing Master Files');
+ await expect(page.locator('.job-panel tbody')).toContainText('Confirmation');
 });
 
 test('Trash has a dedicated review state with no active deadline controls',async({page})=>{
