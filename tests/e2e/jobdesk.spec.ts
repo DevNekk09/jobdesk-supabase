@@ -419,7 +419,9 @@ test('Job Details mobile actions prioritize next step and conceal destructive co
  await page.locator('.job-panel .job-link').getByText('Customer sample job').click();
  const actions=page.getByRole('region',{name:'Job actions'});
  await expect(actions).toBeVisible();
- await expect(actions.getByRole('button',{name:'Mark complete'})).toBeVisible();
+ await expect(actions.getByRole('button',{name:'Update Progress'})).toBeDisabled();
+  await page.getByRole('radio',{name:'Complete',exact:true}).check();
+  await expect(actions.getByRole('button',{name:'Update Progress'})).toBeEnabled();
   const stages=page.locator('.workflow-card').first();
   await expect(stages.locator('li')).toHaveCount(3);
   await expect(stages.locator('li').nth(0)).toContainText('Confirmation');

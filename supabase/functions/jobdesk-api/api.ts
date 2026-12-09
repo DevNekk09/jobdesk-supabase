@@ -186,7 +186,7 @@ async function handler(req:Request){try{
   });
   return json({ok:true});
  }
- const jm=path.match(/^\/api\/jobs\/(\d+)(?:\/(confirm|status|comment|file|complete|reopen|priority|progress|space|delete|restore|unconfirm|production|undo-progress|undo-production|purge))?$/);
+ const jm=path.match(/^\/api\/jobs\/(\d+)(?:\/(confirm|status|comment|file|complete|reopen|priority|progress|select-progress|space|delete|restore|unconfirm|production|undo-progress|undo-production|purge))?$/);
  if(jm){const id=Number(jm[1]),action=jm[2],j=await getJob(id);if(!j)fail('Job not found.',404);
   if(method==='GET'){const a=await db.prepare('SELECT a.*,u.name AS user_name FROM activity a JOIN users u ON u.id=a.user_id WHERE job_id=? ORDER BY a.id DESC').bind(id).all();return json({job:j,activity:a.results})}
   const b=await data(req);
@@ -234,6 +234,13 @@ async function handler(req:Request){try{
    update.production_status=at===0?null:production[at-1];
    update.production_updated_at=at===0?null:now();
    message=`Undo production: ${j.production_status} → ${update.production_status||'Waiting for handover'}`;
+  }else if(action==='select-progress'&&method==='POST'){
+   role(u,['Admin','Designer']);
+   if(!j.confirmed_at||!compactWorkflow.includes(compactStage(stage(j))))fail('Confirm an active job before selecting file progress.');
+   if(j.production_status)fail('Undo production handover before changing file preparation.',409);
+   if(typeof b.status!=='string'||!compactWorkflow.includes(b.status))fail('Choose a valid file preparation stage.');
+   const current=compactStage(stage(j));if(b.status===current)fail('Choose a different file preparation stage.');
+   update.status=b.status;message=`File preparation: ${current} → ${b.status}`;
   }else if(action==='progress'&&method==='POST'){
    role(u,['Admin','Designer']);if(!j.confirmed_at)fail('Confirm the job before updating file progress.');const current=stage(j),stages=b.compact===true?compactWorkflow:workflow,index=stages.indexOf(b.compact===true?compactStage(current):current);if(index<0||index===stages.length-1)fail('This job has no further preparation stage.');const next=stages[index+1];if(b.status!==next)fail('Update progress one stage at a time.');update.status=next;message=`${current} → ${next}`;
   }else if(action==='space'&&method==='POST'){

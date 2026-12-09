@@ -913,3 +913,10 @@ html[data-motion="on"] .ticket-reminder:is(.reminder-late,.reminder-today) svg{a
 .job-panel.v23-job-list tbody .status[class*="progress-color-"]{color:var(--progress-ink,#40554a);font-weight:500}
 @media(max-width:390px){.app-main .topbar .topbar-context{flex:1;min-width:0}.app-main .topbar .topbar-context b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.app-main .topbar .device-switch-name{display:none}.app-main .topbar .device-switch{padding:4px;gap:3px}}
 
+
+/* V3.6.3: explicit selection, save only when Update Progress is pressed. */
+.apple-job-modal .workflow-card .stage-select-row{display:flex;align-items:center;gap:9px;flex:1;min-width:0;min-height:30px;cursor:pointer;color:inherit;font:inherit}
+.apple-job-modal .workflow-card .stage-select-row input[type=radio]{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:#477c9b;cursor:pointer}
+.apple-job-modal .workflow-card .stage-select-row:has(input:checked){font-weight:600}
+.apple-job-modal .workflow-card .stage-select-row:has(input:disabled){cursor:default;opacity:.65}
+.apple-job-modal .workflow-card .stage-pending{font-size:.66rem;color:#477c9b;font-weight:600}

@@ -36,10 +36,11 @@ test('closing details during save never reopens the modal',async({page})=>{
  let current=job,release!:()=>void;
  const pending=new Promise<void>(r=>release=r);
  await setup(page,()=>[current]);
- await page.route('**/api/jobs/991/progress',async r=>{await pending;current={...job,status:'Preparing Master Files',version:2};await r.fulfill({json:{job:current}})});
+ await page.route('**/api/jobs/991/select-progress',async r=>{expect(r.request().postDataJSON()).toMatchObject({status:'Preparing Master Files',version:1});await pending;current={...job,status:'Preparing Master Files',version:2};await r.fulfill({json:{job:current}})});
  await page.locator('.v30-focus .focus-today').click();
  await page.locator('.job-panel .job-link').click();
- await page.getByRole('button',{name:'Start Master & Set',exact:true}).click();
+ await page.getByRole('radio',{name:'Master & Set',exact:true}).check();
+ await page.getByRole('button',{name:'Update Progress',exact:true}).click();
  await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
  release();
  await expect(page.locator('.job-save-feedback')).toContainText('Jobsheet updated');
@@ -68,4 +69,30 @@ test('notification read status persists for this browser and actor',async({page}
  await page.reload();
  await page.getByRole('button',{name:'Notifications',exact:true}).click();
  await expect(page.locator('.v36-notification-tools')).toContainText('0 unread');
+});
+
+
+test('selection is local until Update Progress and can skip or return stages',async({page})=>{
+ let current={...job},calls=0;
+ await setup(page,()=>[current]);
+ await page.route('**/api/jobs/991/select-progress',r=>{
+  const body=r.request().postDataJSON();expect(body.version).toBe(current.version);calls++;
+  current={...current,status:body.status,version:current.version+1};return r.fulfill({json:{job:current}});
+ });
+ await page.locator('.v30-focus .focus-today').click();await page.locator('.job-panel .job-link').click();
+ const update=page.getByRole('button',{name:'Update Progress',exact:true});
+ await expect(update).toBeDisabled();
+ await page.getByRole('radio',{name:'Complete',exact:true}).check();
+ await expect(page.locator('.workflow-card li.current')).toContainText('Confirmation');expect(calls).toBe(0);
+ await update.click();await expect(page.locator('.workflow-card li.current')).toContainText('Complete');
+ await expect(update).toBeDisabled();expect(calls).toBe(1);
+ await page.getByRole('radio',{name:'Confirmation',exact:true}).check();await update.click();
+ await expect(page.locator('.workflow-card li.current')).toContainText('Confirmation');expect(calls).toBe(2);
+});
+
+test('production handover locks the file preparation selection',async({page})=>{
+ const handed={...job,status:'Set Files - Ready to Print',production_status:'Review Files'};
+ await setup(page,()=>[handed]);await page.locator('.v30-focus .focus-today').click();await page.locator('.job-panel .job-link').click();
+ await expect(page.locator('.workflow-card input[type=radio]')).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Update Progress',exact:true})).toHaveCount(0);
 });
