@@ -1,0 +1,3 @@
+# V3.6.2 — compact file preparation (release candidate)
+
+Three visible stages: Confirmation, Master & Set, Complete. Complete means set files ready to print; closing the jobsheet and production handover remain distinct. Legacy status strings and history are retained. Compact transitions and undo are atomic through the existing versioned API and explicitly opt in with compact:true; legacy clients can still use five-stage progression. Deploy the matching Supabase Edge Function before publishing the frontend. No schema/data/PIN changes. Full offline and browser regression gates are required before production release.

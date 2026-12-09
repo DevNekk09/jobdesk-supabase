@@ -5,6 +5,8 @@ const roles=['Admin','Sales','Designer','Print'];
 const statuses=['Awaiting Sales','Ready for Print File','Preparing Print File','Ready to Print','Printing','Completed','On Hold','Cancelled'];
 const production=['Review Files','Printing','Cutting','Sewing','Packing','Ready to Collect'];
 const workflow=['Confirmed','Preparing Master Files','Master Files Ready','Prepare Set Files','Set Files - Ready to Print'];
+const compactWorkflow=['Confirmed','Preparing Master Files','Set Files - Ready to Print'];
+function compactStage(value:string){return ['Master Files Ready','Prepare Set Files'].includes(value)?'Preparing Master Files':value}
 function stage(j:Row){const old:Record<string,string>={'Ready for Print File':'Confirmed','Preparing Print File':'Preparing Master Files','Ready to Print':'Set Files - Ready to Print','Printing':'Set Files - Ready to Print'};return old[j.status]||j.status}
 const now=()=>new Date().toISOString();
 function fail(message:string,status=400):never{throw Object.assign(new Error(message),{status})}
@@ -220,10 +222,11 @@ async function handler(req:Request){try{
   }else if(action==='unconfirm'&&method==='POST'){role(u,['Admin','Designer','Sales']);if(j.production_status&&j.production_status!=='Review Files')fail('Production has started. Confirmation cannot be cancelled while production is in progress.');if(!j.confirmed_at||['Deleted','Completed','Cancelled'].includes(j.status))fail('Only active confirmed jobs can have confirmation cancelled.');Object.assign(update,{production_status:null,production_updated_at:null,status:'Awaiting Sales',confirmed_at:null,confirmed_by:null,artwork_approved:0,print_checked:0,print_file_url:''});message='Cancelled confirmation — file preparation reset';
   }else if(action==='undo-progress'&&method==='POST'){
    role(u,['Admin','Designer']);
-   const at=workflow.indexOf(j.status);
+   const stages=b.compact===true?compactWorkflow:workflow;
+   const at=stages.indexOf(b.compact===true?compactStage(stage(j)):j.status);
    if(!j.confirmed_at||at<=0)fail('There is no previous file preparation stage.');
    if(j.production_status)fail('Undo production handover before moving design progress backwards.',409);
-   update.status=workflow[at-1];message=`Undo progress: ${j.status} → ${update.status}`;
+   update.status=stages[at-1];message=`Undo progress: ${j.status} → ${update.status}`;
   }else if(action==='undo-production'&&method==='POST'){
    role(u,['Admin','Designer','Print']);
    const at=production.indexOf(j.production_status);
@@ -232,7 +235,7 @@ async function handler(req:Request){try{
    update.production_updated_at=at===0?null:now();
    message=`Undo production: ${j.production_status} → ${update.production_status||'Waiting for handover'}`;
   }else if(action==='progress'&&method==='POST'){
-   role(u,['Admin','Designer']);if(!j.confirmed_at)fail('Confirm the job before updating file progress.');const current=stage(j),index=workflow.indexOf(current);if(index<0||index===workflow.length-1)fail('This job has no further preparation stage.');const next=workflow[index+1];if(b.status!==next)fail('Update progress one stage at a time.');update.status=next;message=`${current} → ${next}`;
+   role(u,['Admin','Designer']);if(!j.confirmed_at)fail('Confirm the job before updating file progress.');const current=stage(j),stages=b.compact===true?compactWorkflow:workflow,index=stages.indexOf(b.compact===true?compactStage(current):current);if(index<0||index===stages.length-1)fail('This job has no further preparation stage.');const next=stages[index+1];if(b.status!==next)fail('Update progress one stage at a time.');update.status=next;message=`${current} → ${next}`;
   }else if(action==='space'&&method==='POST'){
    role(u,['Admin','Designer']);const target=await db.prepare('SELECT * FROM job_spaces WHERE id=?').bind(Number(b.space_id)).first<Row>();if(!target)fail('Job space not found.');update.space_id=target.id;if(target.owner_user_id)update.assigned_to=target.owner_user_id;message=`Moved job to ${target.name}’s Jobdesk`;
   }else if(action==='priority'&&method==='POST'){
