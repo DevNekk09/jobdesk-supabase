@@ -4,10 +4,15 @@ const isoParts=new Intl.DateTimeFormat('en-GB',{timeZone:myt,year:'numeric',mont
 const monthFormat=new Intl.DateTimeFormat('en-MY',{month:'long',year:'numeric',timeZone:myt});
 const timeClock=new Intl.DateTimeFormat('en-GB',{timeZone:myt,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const normalizeDate=(value:string)=>new Date(value.length===10?value+'T12:00:00+08:00':value);
+// MYT has a fixed UTC+08:00 offset. Cache only the calendar day, never job data.
+let cachedDay=Number.NaN,cachedToday='';
 export const today=()=>{
- const parts=isoParts.formatToParts(new Date());
+ const now=Date.now(),key=Math.floor((now+28800000)/86400000);
+ if(key===cachedDay)return cachedToday;
+ const parts=isoParts.formatToParts(new Date(now));
  const part=(name:string)=>parts.find(p=>p.type===name)?.value||'';
- return part('year')+'-'+part('month')+'-'+part('day');
+ cachedToday=part('year')+'-'+part('month')+'-'+part('day');cachedDay=key;
+ return cachedToday;
 };
 export const monthLabel=(value:string)=>monthFormat.format(new Date(value+'-01T12:00:00+08:00'));
 export const day=(value:string)=>Math.round(Date.parse(value+'T00:00:00Z')/86400000);
