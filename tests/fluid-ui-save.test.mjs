@@ -23,7 +23,7 @@ test('redundant green instructional banner has been removed',()=>{
 });
 test('save and production animations only follow API success paths',()=>{
  const page=read('app/page.tsx'),css=read('app/styles/fluid.css');
- for(const [start,end] of [['async function saveJob(', 'function editUser('],['async function mutate(', 'async function saveJob('],['async function updateProduction(', 'async function mutate(']]){
+ for(const [start,end] of [['async function saveJob(', 'function editUser('],['async function mutate(', 'async function saveJob(']]){
   const body=page.slice(page.indexOf(start),page.indexOf(end));
   assert.ok(body.indexOf('await request(')>=0, start+' has awaited API call');
   assert.ok(body.indexOf('animateSave(')>body.indexOf('await request('),start+' animates only after confirmed API write');

@@ -283,34 +283,23 @@ test('fast refresh guard does not make a duplicate bootstrap request on immediat
  await expect.poll(()=>count).toBe(2);
 });
 
-test('Production is a separate sidebar shortcut directly above Settings, not inside Designer Jobdesks',async({page,isMobile})=>{
+test('designer-only navigation omits Production and retains Settings',async({page,isMobile})=>{
  await expect(page.locator('nav.ksl-dock')).toBeVisible();
  if(isMobile)await page.getByRole('button',{name:'Open job spaces'}).click();
  const sidebar=page.locator('aside.sidebar');
- const production=sidebar.getByRole('navigation',{name:'Shared production space'});
- const designers=sidebar.getByRole('navigation',{name:'Designer job spaces'});
- const bottom=sidebar.locator('.sidebar-bottom');
- const settings=sidebar.locator('button.sidebar-settings');
- await expect(production).toBeVisible();
- await expect(settings).toBeVisible();
- expect(await production.evaluate(el=>el.closest('.sidebar-scroll')===null)).toBe(true);
- expect(await production.evaluate(el=>el.closest('.sidebar-production-shortcut')!==null)).toBe(true);
- expect(await bottom.evaluate(el=>el.children[0]?.classList.contains('sidebar-production-shortcut'))).toBe(true);
- expect(await designers.locator('.production-space-nav')).toHaveCount(0);
- expect((await production.boundingBox())!.y).toBeLessThan((await settings.boundingBox())!.y);
- await production.locator('button').click();
- await expect(page.getByRole('heading',{name:'Production Jobdesk.'})).toBeVisible();
- if(isMobile)await page.getByRole('button',{name:'Open job spaces'}).click();
- await expect(bottom.getByRole('navigation',{name:'Production stages'}).locator('button')).toHaveCount(6);
- await settings.click();
+ await expect(sidebar.getByRole('navigation',{name:'Designer job spaces'})).toBeVisible();
+ await expect(sidebar.getByRole('navigation',{name:'Shared production space'})).toHaveCount(0);
+ await expect(page.locator('.dash-production-panel')).toHaveCount(0);
+ await sidebar.locator('button.sidebar-settings').click();
  await expect(page.getByRole('heading',{name:'Workspace settings.'})).toBeVisible();
+ await expect(page.locator('.production-settings-card')).toHaveCount(0);
 });
 
 const responsiveSizes=[
  {w:320,h:640},{w:390,h:844},{w:768,h:1024},{w:900,h:768},{w:1024,h:800},{w:1366,h:900}
 ];
 for(const {w,h} of responsiveSizes){
- test('fluid layout fits '+w+'×'+h+' without overlap across workspace, production and settings',async({page})=>{
+ test('fluid layout fits '+w+'×'+h+' without overlap across workspace and settings',async({page})=>{
   const users=Array.from({length:6},(_,i)=>({id:100+i,name:i===0?'Long Designer Workspace Example':'Designer '+(i+1),email:'staff'+i+'@invalid.local',role:'Designer',active:true}));
   const spaces=users.map((u,i)=>({id:200+i,name:u.name,owner_user_id:u.id,sort_order:i}));
   const jobs=Array.from({length:4},(_,i)=>({
@@ -338,23 +327,17 @@ for(const {w,h} of responsiveSizes){
   const mobile=await toggle.isVisible();
   if(mobile)await toggle.click();
   await expect(sidebar.getByRole('navigation',{name:'Designer job spaces'})).toBeVisible();
-  const production=sidebar.getByRole('navigation',{name:'Shared production space'});
   const settings=sidebar.locator('.sidebar-settings');
-  await expect(production).toBeVisible();
+  await expect(sidebar.getByRole('navigation',{name:'Shared production space'})).toHaveCount(0);
   await expect(settings).toBeVisible();
   // Wait for the mobile sidebar's slide-in transition to complete before checking its rectangle.
   await expect.poll(async()=>Math.round((await sidebar.boundingBox())?.x??-999)).toBeGreaterThanOrEqual(0);
   const sideBox=await sidebar.boundingBox();
   expect(sideBox!.x, 'sidebar must be inside viewport').toBeGreaterThanOrEqual(-0.5);
   expect(sideBox!.x+sideBox!.width, 'sidebar must fit screen').toBeLessThanOrEqual(w+1);
-  expect((await production.boundingBox())!.y).toBeLessThan((await settings.boundingBox())!.y);
   await sidebar.getByRole('navigation',{name:'Designer job spaces'}).locator('button[data-designer-desk="200"]').click();
   await expect(page.getByRole('heading',{level:1,name:/Long Designer Workspace Example/})).toBeVisible();
   await assertFits('personal workspace');
-  if(mobile)await toggle.click();
-  await production.locator('button').click();
-  await expect(page.getByRole('heading',{name:'Production Jobdesk.'})).toBeVisible();
-  await assertFits('production');
   if(mobile)await toggle.click();
   await settings.click();
   await expect(page.getByRole('heading',{name:'Workspace settings.'})).toBeVisible();
@@ -362,7 +345,7 @@ for(const {w,h} of responsiveSizes){
  });
 }
 
-test('each file preparation and production stage uses a distinct readable progress color',async({page,isMobile})=>{
+test('each file preparation stage uses a distinct readable progress color',async({page,isMobile})=>{
  const users=[{id:30,name:'Designer',role:'Designer',email:'designer@invalid.local',active:true}];
  const spaces=[{id:50,name:'Designer',owner_user_id:30,sort_order:1}];
  const fileStages=['Confirmed','Preparing Master Files','Master Files Ready','Prepare Set Files','Set Files - Ready to Print'];
@@ -390,19 +373,8 @@ test('each file preparation and production stage uses a distinct readable progre
  expect(badgeBorders.every(width=>width<=1)).toBe(true);
  const barColors=await designRows.locator('.mini-progress i.filled').evaluateAll(nodes=>new Set(nodes.map(el=>getComputedStyle(el).backgroundColor)).size);
  expect(barColors).toBe(3);
- if(await sidebarToggle.isVisible())await sidebarToggle.click();
- await nav.getByRole('navigation',{name:'Shared production space'}).locator('button').click();
- const productionRows=page.locator('.production-job-panel tbody tr');
- await expect(productionRows).toHaveCount(6);
- const productionColors=await productionRows.locator('.status').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).color));
- expect(new Set(productionColors).size).toBe(6);
- const productionBadgeWeights=await productionRows.locator('.status').evaluateAll(nodes=>nodes.map(el=>Number(getComputedStyle(el).fontWeight)));
- expect(productionBadgeWeights.every(weight=>weight<=550)).toBe(true);
- await expect(page.getByRole('tab',{name:/Printing/})).toBeVisible();
- const selected=page.getByRole('tab',{name:/Printing/});
- await selected.click();
- expect(await selected.evaluate(el=>getComputedStyle(el).color)).toMatch(/rgb\(/);
- await expect(productionRows).toHaveCount(1);
+ await expect(page.locator('.production-job-panel')).toHaveCount(0);
+ await expect(page.locator('.job-panel tbody tr').filter({hasText:'Production stage'})).toHaveCount(6);
 });
 
 test('Job Details mobile actions prioritize next step and conceal destructive controls',async({page,isMobile})=>{
@@ -518,13 +490,7 @@ test('NEW badge appears only on creation day in Malaysia, then hides automatical
  await expect(activeTable.getByText('NEW',{exact:true})).toHaveCount(1);
  await expect(activeTable.locator('tr').filter({hasText:'Today job'}).locator('.job-new-label')).toBeVisible();
  await expect(activeTable.locator('tr').filter({hasText:'Earlier job'}).locator('.job-new-label')).toHaveCount(0);
- if(isMobile&&await toggle.isVisible())await toggle.click();
- await page.locator('aside.sidebar').getByRole('navigation',{name:'Shared production space'}).locator('button').click();
- await expect(page.locator('.production-job-panel .job-new-label')).toHaveCount(1);
  await page.clock.fastForward(12000);
- await expect(page.locator('.production-job-panel .job-new-label')).toHaveCount(0);
- if(isMobile&&await toggle.isVisible())await toggle.click();
- await page.locator('aside.sidebar').getByRole('button',{name:/All jobs/}).click();
  await expect(page.locator('.job-panel tbody .job-new-label')).toHaveCount(0);
 });
 

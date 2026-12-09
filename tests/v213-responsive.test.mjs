@@ -23,5 +23,5 @@ test('responsive containers support mobile, tablet and desktop without changing 
  assert.match(css,/\.app-main\{width:100%;margin-left:0\}/);
  assert.match(css,/\.team-dashboard-grid\{grid-template-columns:minmax\(0,1fr\)\}/);
  assert.match(css,/\.sidebar-bottom\{max-height:45dvh\}/);
- assert.match(read('app/page.tsx'),/sidebar-production-shortcut/);
+ assert.doesNotMatch(read('app/page.tsx'),/sidebar-production-shortcut/);
 });

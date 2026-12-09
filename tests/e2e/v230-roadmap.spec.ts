@@ -89,30 +89,18 @@ test('V2.3 version conflict reports and refreshes instead of overwriting another
  await expect(page.locator('.job-panel tbody tr').filter({hasText:'Conflict example'})).toContainText('Master & Set');
  expect(count).toBe(1);
 });
-test('V2.3 production handover retains source desk and updates without duplicates',async({page})=>{
- let ready=makeJob(920,'Artwork ready for printing',localDate(0),'Set Files - Ready to Print');
- const production=makeJob(921,'Packing queue item',localDate(2),'Set Files - Ready to Print','Packing');
- let count=0;
- await page.route('**/api/bootstrap*',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(bootstrap([ready,production]))}));
- await page.route('**/api/jobs/920/production',r=>{
-  count++;expect(r.request().postDataJSON()).toMatchObject({version:1,status:'Review Files'});
-  ready={...ready,production_status:'Review Files',version:2};
-  return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({job:ready})});
- });
- await page.goto('/');
- await expect(page.locator('nav.ksl-dock')).toBeVisible();
- const toggle=page.getByRole('button',{name:'Open job spaces'});
- if(await toggle.isVisible())await toggle.click();
- await page.locator('aside.sidebar').getByRole('navigation',{name:'Shared production space'}).locator('button').click();
- const handover=page.getByRole('region',{name:'Production handover queue'});
- await expect(handover).toContainText('Artwork ready for printing');
- await expect(handover).toContainText('Designer Staff');
- await handover.getByRole('button',{name:'Send to production'}).click();
- await expect(page.getByText('Production updated')).toBeVisible();
- await expect(handover).not.toContainText('Artwork ready for printing');
- await expect(page.locator('.production-job-panel tbody tr')).toHaveCount(2);
- expect(count).toBe(1);
+test('legacy production records remain in the design list without handover controls',async({page})=>{
+ const ready=makeJob(920,'Artwork ready for printing',localDate(0),'Set Files - Ready to Print');
+ const handed=makeJob(921,'Packing queue item',localDate(2),'Set Files - Ready to Print','Packing');
+ await page.route('**/api/bootstrap*',r=>r.fulfill({json:bootstrap([ready,handed])}));
+ await page.goto('/');await openAllJobs(page);
+ await expect(page.locator('.job-panel tbody tr')).toHaveCount(2);
+ await expect(page.locator('.job-panel tbody')).toContainText('Artwork ready for printing');
+ await expect(page.locator('.job-panel tbody')).toContainText('Packing queue item');
+ await expect(page.getByRole('region',{name:'Production handover queue'})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Send to production'})).toHaveCount(0);
 });
+
 test('V2.3 offline state blocks new changes while preserving loaded jobs',async({page,context})=>{
  await page.route('**/api/bootstrap*',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(bootstrap([makeJob(925,'Offline visible job',localDate(0))]))}));
  await page.goto('/');await openAllJobs(page);

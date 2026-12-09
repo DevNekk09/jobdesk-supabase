@@ -15,7 +15,7 @@ test('V2.3 keeps server-authoritative endpoints and Admin PIN',()=>{
 test('V2.3 compact cards, smart filters and handover are responsive and accessible',()=>{
  const p=read('app/page.tsx'),css=readGlobalStyles();
  const filters=read('app/components/QuickDeadlineFilters.tsx');
- for(const token of ['v23-job-list','v23-quick-next','v23-handover','v23-connection-banner','productionLimit','useDeferredValue','QuickDeadlineFilters','matchesJobSearch'])assert.ok(p.includes(token),token);
+ for(const token of ['v23-job-list','v23-quick-next','v23-connection-banner','useDeferredValue','QuickDeadlineFilters','matchesJobSearch'])assert.ok(p.includes(token),token);
  assert.match(filters,/aria-pressed=\{value===item.value\}/);
  assert.match(filters,/role="group"/);
  assert.match(css,/\.job-panel\.v23-job-list tbody tr/);
