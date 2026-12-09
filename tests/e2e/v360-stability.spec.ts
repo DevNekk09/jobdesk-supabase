@@ -52,7 +52,7 @@ test('board totals include nonrendered matching jobs and empty stages can hide',
  await page.locator('.v30-focus .focus-today').click();
  await page.getByRole('button',{name:'Board',exact:true}).click();
  await expect(page.locator('.v36-board-toolbar')).toContainText('20 of 25 jobs shown');
- await expect(page.locator('.v30-board-column h3').filter({hasText:'Confirmation'})).toContainText('25');
+ await expect(page.locator('.v30-board-column h3').filter({hasText:/^Confirmation\s*25$/})).toContainText('25');
  await page.getByRole('checkbox',{name:'Hide empty stages'}).check();
  await expect(page.locator('.v30-board-column')).toHaveCount(1);
 });

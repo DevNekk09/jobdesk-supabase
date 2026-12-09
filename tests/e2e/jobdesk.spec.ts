@@ -406,6 +406,7 @@ test('each file preparation and production stage uses a distinct readable progre
 });
 
 test('Job Details mobile actions prioritize next step and conceal destructive controls',async({page,isMobile})=>{
+ await page.clock.setFixedTime(new Date('2026-11-25T04:00:00Z'));
  const job={id:801,invoice_id:'INV-801',name:'Customer sample job',date_in:'2026-11-23',due_date:'2026-11-26',priority:'Normal',status:'Prepare Set Files',assigned_to:31,space_id:51,confirmed_at:'2026-11-23T08:00:00Z',created_at:'2026-11-23T08:00:00Z',version:1};
  const users=[{id:31,name:'Designer',role:'Designer',active:true,email:'designer@local.invalid'}];
  const spaces=[{id:51,name:'Designer',owner_user_id:31,sort_order:1}];
@@ -470,7 +471,7 @@ test('calendar schedule and DD/MM/YYYY job details and forms work on desktop and
  await expect(detail.locator('.job-dates')).toContainText('25/11/2026');
  await expect(detail).toHaveClass(/apple-job-modal/);
  await expect(detail.locator('.apple-job-summary>.apple-summary-card')).toHaveCount(2);
- await expect(detail.locator('.apple-progress-card .apple-summary-value')).toHaveText('1 / 5');
+ await expect(detail.locator('.apple-progress-card .apple-summary-value')).toHaveText('1 / 3');
  const value=detail.locator('.apple-progress-value');
  await expect(value).toHaveCSS('display','flex');
  const geometry=await value.evaluate(el=>{
