@@ -920,3 +920,8 @@ html[data-motion="on"] .ticket-reminder:is(.reminder-late,.reminder-today) svg{a
 .apple-job-modal .workflow-card .stage-select-row:has(input:checked){font-weight:600}
 .apple-job-modal .workflow-card .stage-select-row:has(input:disabled){cursor:default;opacity:.65}
 .apple-job-modal .workflow-card .stage-pending{font-size:.66rem;color:#477c9b;font-weight:600}
+
+/* V3.6.4 — designer-only dashboard layout */
+@media(min-width:1200px){.team-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.team-dashboard-grid>.dash-side-stack{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr}
+.apple-job-modal .legacy-progress-lock{font-size:.72rem;padding:0 16px 12px;margin:0}
