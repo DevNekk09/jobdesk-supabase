@@ -210,3 +210,40 @@
  .sidebar>.sidebar-bottom .sidebar-settings{padding-block:5px}
  .sidebar>.sidebar-bottom .sidebar-profile{padding-top:5px}
 }
+
+/* V3.6.18 — compact, deadline-first notification center. */
+.notification-simple{min-width:0;display:grid;gap:10px}
+.notification-simple .v36-notification-tools{display:grid;gap:8px;padding:0 0 2px}
+.notification-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.notification-summary>span{font-size:.75rem;font-weight:600;color:#526858}
+.notification-read-all{display:inline-flex;align-items:center;gap:5px;border:1px solid #dce7da;border-radius:999px;background:#f3f7f1;color:#3a6345;padding:6px 10px;min-height:30px;font-size:.7rem;font-weight:600;white-space:nowrap}
+.notification-read-all svg{width:13px;height:13px}
+.notification-read-all:disabled{opacity:.45;cursor:default}
+.notification-simple .v30-view-switch{display:flex;width:100%;padding:3px;gap:3px;border-radius:10px;background:#edf1eb;border:1px solid #e1e7df}
+.notification-simple .v30-view-switch button{flex:1;min-height:32px;border-radius:7px;font-size:.75rem}
+.notification-groups{display:grid;gap:11px;min-width:0}
+.notification-group{min-width:0;display:grid;gap:3px;--note-ink:#426349;--note-bg:#eaf2e7}
+.notification-group.late{--note-ink:#a44b45;--note-bg:#faece9}
+.notification-group.urgent{--note-ink:#916026;--note-bg:#fbf0df}
+.notification-group.activity{--note-ink:#607568;--note-bg:#edf2ee}
+.notification-group h3{display:flex;align-items:center;gap:7px;margin:0 0 3px;padding:0 2px;color:var(--note-ink);font-size:.73rem;font-weight:700}
+.notification-group h3>span{font-size:.65rem;font-variant-numeric:tabular-nums;color:#728077;font-weight:600}
+.notification-simple .v30-utility-list{display:grid;gap:0;border:1px solid #e3e9e1;border-radius:11px;overflow:hidden;background:#fff}
+.notification-simple .v30-utility-list:empty{display:none}
+.notification-simple .v30-utility-list>button{min-height:49px;padding:8px 10px;gap:9px;border-radius:0;border-bottom:1px solid #edf1ec;background:#fff;box-shadow:none}
+.notification-simple .v30-utility-list>button:last-child{border-bottom:0}
+.notification-simple .v30-utility-list>button:hover{background:#f4f7f2}
+.notification-simple .v30-utility-list>button .notification-status-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;flex:0 0 29px;background:var(--note-bg);color:var(--note-ink)}
+.notification-simple .notification-status-icon svg{width:15px;height:15px;color:inherit;margin:0}
+.notification-simple .notification-row-text{display:grid;gap:2px;min-width:0}
+.notification-simple .notification-row-text b{font-size:.81rem;line-height:1.3;font-weight:650;overflow-wrap:anywhere}
+.notification-simple .notification-row-text small{font-size:.69rem;line-height:1.3;color:var(--note-ink)}
+.notification-simple .v36-unread-dot{width:6px;height:6px;flex:0 0 6px;background:#668c6b;border-radius:50%}
+.notification-simple .v30-utility-list>button>svg:last-child{width:14px;height:14px;color:#8da08e;flex:none;margin-left:0}
+.notification-empty{display:grid;justify-items:center;gap:4px;padding:22px 6px;color:#63806b;text-align:center}
+.notification-empty svg{width:26px;height:26px}
+.notification-empty strong{font-size:.85rem;color:#3f5947}
+.notification-empty p,.notification-empty-activity{font-size:.74rem;color:#697a6d;margin:0}
+.notification-more{min-height:32px;padding:6px;color:#426b4b;background:transparent;border:0;font-size:.75rem;font-weight:600;text-align:left}
+.notification-simple button:focus-visible{outline:2px solid #567e5b;outline-offset:-2px}
+@media(max-width:700px){.notification-simple .v30-view-switch button{min-height:36px}.notification-simple .v30-utility-list>button{min-height:49px;padding:8px}.notification-read-all{min-height:34px}}

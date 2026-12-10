@@ -1,0 +1,26 @@
+import {test,expect} from '@playwright/test';
+test('compact notifications open on jobs, group deadlines, preserve activity and read state',async({page})=>{
+ const me={id:31,name:'Designer',email:'designer@test.invalid',role:'Designer',active:true},desk={id:50,name:'Designer',owner_user_id:31,sort_order:1};
+ const base={invoice_id:'INV',date_in:'2026-12-01',priority:'Normal',status:'Confirmed',confirmed_at:'2026-12-01T01:00:00Z',space_id:50,assigned_to:31,created_at:'2026-12-01T01:00:00Z',version:1};
+ const jobs=[{...base,id:1,name:'Late jersey',due_date:'2026-12-08'},{...base,id:2,name:'Urgent jersey',due_date:'2026-12-10'},{...base,id:3,name:'Upcoming jersey',due_date:'2026-12-11'},{...base,id:4,name:'Closed jersey',due_date:'2026-12-09',status:'Completed'}];
+ const activity=[{id:9,job_id:1,job_name:'Late jersey',user_name:'Designer',action:'Job confirmed',created_at:'2026-12-09T01:00:00Z'}];
+ await page.clock.install({time:new Date('2026-12-09T04:00:00Z')});
+ await page.route('**/api/bootstrap*',r=>r.fulfill({json:{me,users:[me],spaces:[desk],jobs,activity,devices:[],available_months:['2026-12'],overdue_total:1,csrf:'',hosted:true}}));
+ await page.route('**/api/jobs/2',r=>r.fulfill({json:{job:jobs[1],activity:[]}}));
+ await page.goto('/');await page.getByRole('button',{name:'Notifications',exact:true}).click();
+ const dialog=page.getByRole('dialog');await expect(dialog.locator('.notification-simple')).toBeVisible();
+ await expect(dialog.getByRole('button',{name:'Jobs',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(dialog.locator('.notification-group.late')).toContainText('Late jersey');
+ await expect(dialog.locator('.notification-group.urgent')).toContainText('Urgent jersey');
+ await expect(dialog.locator('.notification-group.upcoming')).toContainText('Upcoming jersey');
+ await expect(dialog).not.toContainText('Closed jersey');
+ await expect(dialog.locator('.notification-group.activity')).toHaveCount(0);
+ await dialog.getByRole('button',{name:'Activity',exact:true}).click();await expect(dialog.locator('.notification-group.activity')).toContainText('Job confirmed');
+ await dialog.getByRole('button',{name:'Jobs',exact:true}).click();
+ await dialog.getByRole('button',{name:/Urgent jersey/}).click();await expect(page.getByRole('dialog')).toContainText('Urgent jersey');
+ await page.getByRole('button',{name:'Close dialog'}).click();
+ await page.getByRole('button',{name:'Notifications',exact:true}).click();
+ await page.getByRole('button',{name:'Mark all as read'}).click();
+ await page.getByRole('button',{name:'Unread',exact:true}).click();await expect(page.getByText('No matching reminders.')).toBeVisible();
+ const width=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,viewport:innerWidth}));expect(width.doc).toBeLessThanOrEqual(width.viewport+1);
+});
