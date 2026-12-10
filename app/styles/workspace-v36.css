@@ -170,3 +170,17 @@
  .apple-calendar .calendar-day{padding:2px 4px}.apple-calendar .calendar-day-number{min-height:20px}.apple-calendar .calendar-day-number>span{width:20px;height:20px}
 }
 @media(max-width:700px){.apple-calendar .calendar-day-events{display:none}.apple-calendar .calendar-day{min-height:52px}.apple-calendar .calendar-day-number small{font-size:.58rem;padding:1px 2px}}
+
+/* V3.6.12 — shared compact selection pills, replacing oversized native checkboxes. */
+.pill-toggle,.apple-calendar .pill-toggle.calendar-closed{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;flex:0 0 auto;width:auto;max-width:100%;min-width:0;min-height:30px;padding:5px 10px;border:1px solid #dce5dc;border-radius:999px;background:#f7f9f6;color:#526359;font:inherit;font-size:.72rem;font-weight:600;line-height:1.2;white-space:nowrap;box-shadow:none;cursor:pointer}
+.pill-toggle[data-active=true],.apple-calendar .pill-toggle.calendar-closed[data-active=true]{background:#365b43;color:#fff;border-color:#365b43}
+.pill-toggle:hover,.apple-calendar .pill-toggle.calendar-closed:hover{background:#edf3eb;border-color:#b7cbb8}
+.pill-toggle[data-active=true]:hover,.apple-calendar .pill-toggle.calendar-closed[data-active=true]:hover{background:#2b4b36;border-color:#2b4b36}
+.pill-toggle:focus-visible,.apple-calendar .pill-toggle.calendar-closed:focus-visible{outline:2px solid #739c7c;outline-offset:2px}
+.pill-toggle:disabled{opacity:.55;cursor:not-allowed}
+.pill-toggle-mark{display:grid;place-items:center;width:14px;height:14px;flex:0 0 14px;border-radius:50%;border:1px solid currentColor;box-sizing:border-box}
+.pill-toggle-mark svg{width:10px;height:10px;stroke-width:2.5}.pill-toggle-mark i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.45}
+.pill-toggle-label{min-width:0;white-space:normal;overflow-wrap:normal}
+.member-active-control{display:flex;justify-content:flex-start;margin:4px 0 16px}
+.member-active-control .pill-toggle,.appearance-settings .pill-toggle{font-size:.8rem;min-height:36px;padding:7px 12px}
+@media(max-width:700px){.pill-toggle,.apple-calendar .pill-toggle.calendar-closed{min-height:36px;padding:7px 10px}.member-active-control .pill-toggle,.appearance-settings .pill-toggle{min-height:40px}}

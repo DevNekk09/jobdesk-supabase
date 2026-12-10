@@ -15,7 +15,7 @@ test('full month calendar previews cross-month artwork, filters, opens details a
  await expect(calendar.getByRole('heading',{name:'December 2026'})).toBeVisible();
  await expect(calendar.getByRole('button',{name:'09/12/2026 · 1 deadlines'})).toBeVisible();
  await expect(calendar.getByRole('region',{name:'Selected day jobs'})).toContainText('Ready files');
- await calendar.getByRole('checkbox',{name:'Show closed jobs'}).check();
+ const closed=calendar.getByRole('button',{name:'Show closed jobs'});await expect(closed).toHaveAttribute('aria-pressed','false');await closed.click();await expect(closed).toHaveAttribute('aria-pressed','true');
  await expect(calendar.getByRole('region',{name:'Selected day jobs'})).toContainText('Closed job');
  await expect(calendar.getByRole('region',{name:'Selected day jobs'})).not.toContainText('Deleted job');
  await calendar.getByRole('group',{name:'Calendar deadline type'}).getByRole('button',{name:'Artwork',exact:true}).click();

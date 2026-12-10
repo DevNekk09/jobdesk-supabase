@@ -1,0 +1,3 @@
+# V3.6.12 — Compact Pill Controls
+
+Replace all three native boolean checkbox controls identified in the app UI: calendar closed filter, board hide-empty filter, and member active status. Standardize existing animation switch with the same PillToggle component (retain switch semantics). Native button type=button, pressed/checked accessibility, fixed small icon, compact desktop sizing and mobile sizing. Existing job stage radio controls, urgent actions, persistence, API, database and calendar engine remain unchanged. Existing regression tests updated to verify button pressed state; new browser test checks layout and keyboard filter behavior and animation preference persistence. CI gates publishing. Physical devices and actual production data not tested.

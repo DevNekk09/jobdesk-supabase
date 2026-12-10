@@ -1,0 +1,23 @@
+import {test,expect} from '@playwright/test';
+test('compact shared pill toggles preserve calendar filter, keyboard input and settings preference',async({page},info)=>{
+ const desktop=info.project.name==='desktop-chromium';
+ await page.setViewportSize(desktop?{width:1280,height:720}:{width:320,height:720});
+ const me={id:31,name:'Admin',email:'admin@test.invalid',role:'Admin',active:true},desk={id:50,name:'Designer',owner_user_id:31,sort_order:1};
+ const base={invoice_id:'INV',date_in:'2026-12-09',due_date:'2026-12-09',priority:'Normal',status:'Confirmed',confirmed_at:'2026-12-09T01:00:00Z',space_id:50,assigned_to:31,created_at:'2026-12-09T01:00:00Z',version:1};
+ const jobs=[{...base,id:1,name:'Open jersey'},{...base,id:2,name:'Closed jersey',status:'Completed'}];
+ await page.clock.install({time:new Date('2026-12-09T04:00:00Z')});
+ await page.route('**/api/bootstrap*',r=>r.fulfill({json:{me,users:[me],spaces:[desk],jobs,activity:[],devices:[],available_months:['2026-12'],overdue_total:0,csrf:'',hosted:true}}));
+ await page.goto('/');await page.locator('.calendar-shortcut').click();
+ const cal=page.getByRole('region',{name:'Job calendar'}),pill=cal.getByRole('button',{name:'Show closed jobs'});
+ await expect(pill).toHaveAttribute('aria-pressed','false');await expect(cal.locator('input[type=checkbox]')).toHaveCount(0);
+ const size=await pill.boundingBox();expect(size!.height).toBeLessThanOrEqual(40);expect(size!.width).toBeGreaterThan(size!.height*2);
+ await pill.focus();await page.keyboard.press('Space');await expect(pill).toHaveAttribute('aria-pressed','true');
+ await expect(cal.getByRole('region',{name:'Selected day jobs'})).toContainText('Closed jersey');
+ await pill.click();await expect(pill).toHaveAttribute('aria-pressed','false');await expect(cal.getByRole('region',{name:'Selected day jobs'})).not.toContainText('Closed jersey');
+ const width=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,viewport:innerWidth}));expect(width.doc).toBeLessThanOrEqual(width.viewport+1);
+ if(!desktop)await page.locator('.mobile-sidebar-toggle').click();
+ await page.locator('.sidebar-settings').click();
+ const animation=page.getByRole('switch',{name:'Interface animations'});await expect(animation).toBeVisible();
+ const before=await animation.getAttribute('aria-checked');await animation.click();await expect(animation).toHaveAttribute('aria-checked',before==='true'?'false':'true');
+ expect(await page.evaluate(()=>localStorage.getItem('jobdesk-motion'))).toBe(before==='true'?'off':'on');
+});
