@@ -13,8 +13,8 @@ test('urgent rules use Malaysia due-day difference and respect completed statuse
    evalUrgent({priority,status},j=>!['Completed','Cancelled','Deleted'].includes(j.status),()=>d);
  assert.equal(check(0),true,'due today is urgent');
  assert.equal(check(1),true,'due in one day is urgent');
- assert.equal(check(2),true,'due in two days is urgent');
- assert.equal(check(3),false,'exactly three days away is not under three days');
+ assert.equal(check(2),false,'exactly two days away is not under two days');
+ assert.equal(check(3),false,'three days away is not urgent');
  assert.equal(check(-1),false,'overdue tracked separately');
  assert.equal(check(-1,'Urgent'),true,'explicitly urgent still applies');
  assert.equal(check(10,'Urgent','Completed'),false,'completed jobs are excluded');
@@ -39,4 +39,11 @@ test('reference dock keeps Overview, Plus and Spaces, with V1.6 admin and brand 
  assert.match(page,/adminUnlock/);
  assert.match(page,/KSL Team Job Management/);
  assert.match(page,/APPLE SPORT SDN BHD/);
+});
+
+test('server aggregates use the same two-day urgent window while keeping due-soon unchanged',()=>{
+ const api=src('api.ts');assert.equal(api,src('supabase/functions/jobdesk-api/api.ts'));
+ assert.ok(api.includes("+interval '2 days','YYYY-MM-DD')))::int AS urgent_count"));
+ assert.ok(api.includes("+interval '4 days','YYYY-MM-DD'))::int AS soon_count"));
+ assert.ok(src('app/page.tsx').includes('Manual urgent or due in under 2 days'));
 });

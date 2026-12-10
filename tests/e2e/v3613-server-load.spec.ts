@@ -9,5 +9,5 @@ test('search and notifications reuse fresh scoped bootstrap while manual refresh
  await page.getByRole('button',{name:'Global search',exact:true}).click();await expect(page.getByRole('dialog')).toContainText('Load test jersey');await page.getByRole('button',{name:'Close dialog'}).click();
  await page.getByRole('button',{name:'Notifications',exact:true}).click();await expect(page.getByRole('dialog')).toContainText('Load test jersey');await page.getByRole('button',{name:'Close dialog'}).click();
  expect(calls).toBe(initial);
- await page.getByRole('button',{name:'Refresh jobs',exact:true}).click();await expect.poll(()=>calls).toBe(initial+1);
+ await page.getByRole('button',{name:'Refresh job list',exact:true}).click();await expect.poll(()=>calls).toBe(initial+1);
 });
