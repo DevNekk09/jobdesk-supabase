@@ -1,0 +1,3 @@
+# V3.6.8 — Viewport Calendar & Stage Board
+
+Desktop calendar (1024px+ and 640px+ high): viewport-sized workspace, six equal calendar rows, independently scrollable day previews and selected-day agenda, dock space reserved. Smaller screens use normal scroll and compact dots/day agenda. Board now has three workflow columns (unconfirmed grouped into Confirmation, separate card status retained), conditional Other for exceptions and unchanged history filters, responsive stacked mobile layout, compact artwork/delivery dates, stage counts, existing pagination and actions. No new API, DB, or workflow mutations. Existing source verified before patch; publication gated by regression tests. Physical devices and live production data not tested.
