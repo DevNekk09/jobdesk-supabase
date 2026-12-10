@@ -20,6 +20,7 @@ test('full month calendar previews cross-month artwork, filters, opens details a
  await expect(calendar.getByRole('region',{name:'Selected day jobs'})).not.toContainText('Deleted job');
  await calendar.getByRole('group',{name:'Calendar deadline type'}).getByRole('button',{name:'Artwork',exact:true}).click();
  await calendar.getByRole('button',{name:'31/12/2026 · 1 deadlines'}).click();
+ await page.getByRole('button',{name:'Close date preview'}).click();
  await calendar.getByRole('region',{name:'Selected day jobs'}).getByRole('button',{name:/Cross month artwork/}).click();
  await expect(page.getByRole('dialog')).toContainText('Cross month artwork');
  await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).last().click();

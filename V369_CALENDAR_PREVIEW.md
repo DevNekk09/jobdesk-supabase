@@ -1,0 +1,3 @@
+# V3.6.9 — Calendar quick preview
+
+Date cells show a single interactive, viewport-clamped portal on mouse hover; click/tap pins a preview and selects the day. Existing event buttons still open job details directly. Hover remains interactive on pointer entry and closes after 240ms departure; Escape, outside click, close button, month/filter changes and job opening dismiss. Eight deadline rows in popup, with full day agenda available for overflow. Mobile tap works without hover. No new API requests or data changes. Existing fit-to-screen calendar and board retained. Tests cover hover-to-popup, pin, tap, viewport bounds, open details, escape and navigation; CI is required before publication. Live production and physical devices not verified.
