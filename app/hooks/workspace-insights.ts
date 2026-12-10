@@ -8,7 +8,7 @@ export function useFocusJobs(data:Data|null,month:string,today:string,enabled:bo
  const key=[currentMonth,nextMonth,month,data?.me.id].join(':');
  useEffect(()=>{if(!enabled||!data||month==='all')return;const months=[...new Set([currentMonth,nextMonth])].filter(m=>m!==month);if(!months.length)return;
  let live=true;setExtra(null);
- Promise.all(months.map(m=>jobdeskRequest<Data>('/api/bootstrap?month='+encodeURIComponent(m)))).then(records=>{if(live)setExtra({key,records})}).catch(()=>{});
+ Promise.all(months.map(m=>jobdeskRequest<Data>('/api/bootstrap?month='+encodeURIComponent(m),'GET',undefined,'',true))).then(records=>{if(live)setExtra({key,records})}).catch(()=>{});
  return()=>{live=false};
  },[enabled,data,month,currentMonth,nextMonth,key]);
  return useMemo(()=>{const active=(j:Data['jobs'][number])=>!['Deleted','Cancelled','Completed'].includes(j.status);const other=extra?.key===key?extra.records.flatMap(r=>r.jobs):[];const merged=new Map<number,Data['jobs'][number]>();for(const j of [...other,...(data?.jobs||[])]){const old=merged.get(j.id);if(!old||j.version>=old.version)merged.set(j.id,j)}const jobs=[...merged.values()].filter(active);const ready=(m:string)=>month==='all'||month===m||extra?.key===key;

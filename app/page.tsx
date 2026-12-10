@@ -17,6 +17,7 @@ import JobSaveFeedback, {type SaveFeedbackState} from './components/JobSaveFeedb
 import {today,day,due,add,date,time,monthLabel} from './lib/dates';
 import {artworkPlan,artworkBucket,artworkDeadlineLabel,type ArtworkBucket} from './lib/artwork-window';
 import {jobdeskRequest,publicBase,pagesOnly} from './services/jobdesk-api';
+import {refreshInterval} from './lib/bootstrap-pool';
 import type {Space,Job,User,Activity,Data} from './lib/workspace-types';
 type Tab='overview'|'jobs'|'settings'|'calendar';
 type Filter='active'|'waiting'|'confirmed'|'completed'|'archived'|'deleted';
@@ -111,7 +112,7 @@ export default function Home(){
  const [searchLimit,setSearchLimit]=useState(30);
  useEffect(()=>{try{localStorage.setItem('jobdesk-view-v3',jobView)}catch{}},[jobView]);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('[role="dialog"]')){e.preventDefault();setGlobalQuery('');setUtility('search')}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
- useEffect(()=>{if(!utility)return;let cancelled=false;setGlobalData(null);setGlobalLoading(true);setGlobalError('');jobdeskRequest<Data>('/api/bootstrap?month=all').then(value=>{if(!cancelled){if(!Array.isArray(value.jobs)||!Array.isArray(value.spaces))throw Error('Search data unavailable.');setGlobalData(value)}}).catch(e=>{if(!cancelled)setGlobalError((e as Error).message)}).finally(()=>{if(!cancelled)setGlobalLoading(false)});return()=>{cancelled=true}},[utility]);
+ useEffect(()=>{if(!utility)return;let cancelled=false;setGlobalData(null);setGlobalLoading(true);setGlobalError('');jobdeskRequest<Data>('/api/bootstrap?month=all','GET',undefined,'',true).then(value=>{if(!cancelled){if(!Array.isArray(value.jobs)||!Array.isArray(value.spaces))throw Error('Search data unavailable.');setGlobalData(value)}}).catch(e=>{if(!cancelled)setGlobalError((e as Error).message)}).finally(()=>{if(!cancelled)setGlobalLoading(false)});return()=>{cancelled=true}},[utility]);
  const [online,setOnline]=useState(true);
  const mutationInFlight=useRef(false);
  useEffect(()=>{
@@ -167,6 +168,8 @@ export default function Home(){
  const saveFeedbackSequence=useRef(0);
  const loadSequence=useRef(0);
   const lastSuccessfulLoad=useRef(0);
+  const lastAttempt=useRef(0),lastInteraction=useRef(Date.now()),lastLoadFailed=useRef(false);
+  useEffect(()=>{const active=()=>{lastInteraction.current=Date.now()};window.addEventListener('pointerdown',active,{passive:true});window.addEventListener('keydown',active);return()=>{window.removeEventListener('pointerdown',active);window.removeEventListener('keydown',active)}},[]);
   const loadInFlight=useRef(false);
  const dataRef=useRef(data);useEffect(()=>{dataRef.current=data},[data]);
  useEffect(()=>{if(data&&space!=='all'&&!data.spaces.some(d=>d.id===space)){setSpace('all');setTab(t=>t==='settings'?t:'overview')}},[data,space]);
@@ -176,18 +179,19 @@ export default function Home(){
  async function request(path:string,method='GET',body?:unknown){return await jobdeskRequest<{error?:string;job:Job;activity:Activity[];user:User;session?:string;invite?:string;user_id?:number;user_name?:string;ok?:boolean;archived_space_ids?:number[]}>(path,method,body,dataRef.current?.csrf||'')}
  const load=useCallback(async():Promise<boolean>=>{
   const sequence=++loadSequence.current;
-   loadInFlight.current=true;
+   lastAttempt.current=Date.now();loadInFlight.current=true;
   try{
    const b=await jobdeskRequest<Data & {error?:string}>('/api/bootstrap?month='+encodeURIComponent(month));
    if(sequence!==loadSequence.current)return false;
    if(!Array.isArray(b.users)||!Array.isArray(b.jobs)||!Array.isArray(b.spaces))throw Error('Supabase returned an unexpected Jobdesk response.');
     if(b.jobs.some(j=>!j||!Number.isInteger(j.id)||typeof j.name!=='string'||typeof j.status!=='string'||typeof j.due_date!=='string'||typeof j.date_in!=='string'))throw Error('Some jobs returned incomplete data. Please refresh and try again.');
    setData({...b,spaces:b.spaces||[]});setLoadedMonth(month);
-    lastSuccessfulLoad.current=Date.now();
+    lastSuccessfulLoad.current=Date.now();lastLoadFailed.current=false;
    setError('');setSyncWarning('');
    return true;
   }catch(e){
    if(sequence!==loadSequence.current)return false;
+   lastLoadFailed.current=true;
    const reason=(e as Error).message;
    if(dataRef.current){setSyncWarning('Saved data may be newer than this view. '+reason)}
    else setError(reason);
@@ -203,8 +207,14 @@ export default function Home(){
    window.history.replaceState(null,'',publicBase);
   void load();
  },[load]);
- useEffect(()=>{const refresh=()=>{if(document.visibilityState==='visible'&&navigator.onLine&&!mutationInFlight.current&&!document.querySelector('[role="dialog"]')&&!loadInFlight.current&&Date.now()-lastSuccessfulLoad.current>=30000)void load()};const id=setInterval(refresh,60000);document.addEventListener('visibilitychange',refresh);return()=>{clearInterval(id);document.removeEventListener('visibilitychange',refresh)}},[load]);
- useEffect(()=>{if(online&&dataRef.current&&!mutationInFlight.current&&!document.querySelector('[role="dialog"]')&&Date.now()-lastSuccessfulLoad.current>30000)void load()},[online,load]);
+ useEffect(()=>{
+  const eligible=()=>document.visibilityState==='visible'&&navigator.onLine&&!mutationInFlight.current&&!document.querySelector('[role="dialog"]')&&!loadInFlight.current;
+  const refresh=()=>{if(eligible()&&Date.now()-lastAttempt.current>=refreshInterval(Date.now()-lastInteraction.current,lastLoadFailed.current))void load()};
+  const visible=()=>{if(document.visibilityState!=='visible')return;lastInteraction.current=Date.now();if(eligible()&&Date.now()-lastSuccessfulLoad.current>=30000&&(!lastLoadFailed.current||Date.now()-lastAttempt.current>=30000))void load()};
+  const id=setInterval(refresh,30000);document.addEventListener('visibilitychange',visible);
+  return()=>{clearInterval(id);document.removeEventListener('visibilitychange',visible)};
+ },[load]);
+ useEffect(()=>{if(online&&dataRef.current&&!loadInFlight.current&&!mutationInFlight.current&&!document.querySelector('[role="dialog"]')&&Date.now()-lastSuccessfulLoad.current>30000)void load()},[online,load]);
  async function useDeviceProfile(id:number){
   const member=data?.users.find(u=>u.id===id&&u.active);
   if(!member)throw Error('Choose an active team member.');

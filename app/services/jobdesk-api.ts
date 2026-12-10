@@ -1,3 +1,4 @@
+import {BootstrapPool} from '../lib/bootstrap-pool';
 // Detect static-only hosting before attempting to parse an HTML fallback as JSON.
 export async function readApiJson<T>(response:Response,path:string):Promise<T>{
  const contentType=(response.headers.get('content-type')||'').toLowerCase();
@@ -18,7 +19,16 @@ function deviceHeaders(){
  return {'X-Jobdesk-Device':key,'X-Jobdesk-Actor':localStorage.getItem('jobdesk-device-user')||''};
 }
 
-export async function jobdeskRequest<T>(path:string,method='GET',body?:unknown,csrf=''):Promise<T>{
+const bootstrapPool=new BootstrapPool();
+export async function jobdeskRequest<T>(path:string,method='GET',body?:unknown,csrf='',reuseBootstrap=false):Promise<T>{
+ const headers={'Content-Type':'application/json','X-CSRF-Token':csrf,...deviceHeaders(),...accessHeaders()};
+ const run=()=>networkRequest<T>(path,method,body,headers);
+ if(method==='GET'&&/^\/api\/bootstrap\?month=(all|\d{4}-\d{2})$/.test(path))return bootstrapPool.read(JSON.stringify([path,headers]),run,reuseBootstrap);
+ if(method==='GET')return run();
+ // Clear in-flight sharing as well as completed snapshots before and after writes.
+ bootstrapPool.invalidate();return run().finally(()=>bootstrapPool.invalidate());
+}
+async function networkRequest<T>(path:string,method:string,body:unknown,headers:HeadersInit):Promise<T>{
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),25000);
  try{
@@ -26,7 +36,7 @@ export async function jobdeskRequest<T>(path:string,method='GET',body?:unknown,c
    method,
    cache:method==='GET'?'no-store':'default',
    signal:controller.signal,
-   headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,...deviceHeaders(),...accessHeaders()},
+   headers,
    ...(body!==undefined?{body:JSON.stringify(body)}:{})
   });
   const payload=await readApiJson<T & {error?:string}>(response,path);
