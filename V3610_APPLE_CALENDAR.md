@@ -1,0 +1,3 @@
+# V3.6.10 — Apple-inspired Calendar
+
+Scope: calendar component and calendar/portal styles only. Native system font stack, quiet neutral surfaces, Jobdesk green accent, rounded segmented controls, fine grid lines, weekend distinction, circular today marker, selected-day typography and a compact list popover. Desktop viewport fit retained; mobile day dots and agenda retained. All event calculations, hover/pin/tap, designer/type filters, data loading, board, API and DB unchanged. No external assets, font downloads, new dependencies or heavy blur. Added browser checks for 1024/1280/1365 desktop and 320/390 mobile. Visual preferences are Apple-inspired, not an exact Apple clone. CI gate required before publish; native Safari and physical device rendering not tested.

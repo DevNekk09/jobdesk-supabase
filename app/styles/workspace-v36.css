@@ -86,3 +86,65 @@
 .calendar-preview-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:11px 12px;background:#f1f5ef;border-bottom:1px solid #e0e9de;flex:none}.calendar-preview-head>div{display:grid;gap:3px}.calendar-preview-head span{font-size:.61rem;font-weight:700;letter-spacing:.08em;color:#628064}.calendar-preview-head h3{font-size:1rem;line-height:1.15;margin:0}.calendar-preview-head small{font-size:.69rem;color:#657665}.calendar-preview-head .calendar-preview-close{width:32px;height:32px;min-width:32px}.calendar-preview-close svg{width:15px;height:15px}
 .calendar-preview-list{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:5px;padding:7px}.calendar-preview-job{display:flex;align-items:flex-start;gap:7px;text-align:left;min-width:0;width:100%;padding:8px;border-radius:8px;border:1px solid #e1e8df;background:#f8faf7;color:#304737}.calendar-preview-job.artwork{background:#fdf5ea;border-color:#f3e2cb}.calendar-preview-job.delivery{background:#edf5ec;border-color:#dcebd9}.calendar-preview-job>span{display:grid;gap:3px;flex:1;min-width:0}.calendar-preview-job strong{font-size:.79rem;line-height:1.3;overflow-wrap:anywhere}.calendar-preview-job small{font-size:.66rem;color:#617264;overflow-wrap:anywhere}.calendar-preview-job .calendar-dot{margin-top:3px}.calendar-preview-job>svg{width:13px;height:13px;flex:none;margin-top:3px}.calendar-preview-job:hover{filter:brightness(.97)}.calendar-preview-empty{font-size:.76rem;padding:10px 5px;color:#657665}.calendar-preview-all{flex:none;display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-size:.75rem;font-weight:600;color:#426c4b;border-top:1px solid #e1e8df;background:#f8faf7}.calendar-preview-all svg{width:14px;height:14px}.calendar-day-preview button:focus-visible{outline:2px solid #446b4e;outline-offset:-2px}
 @media(max-width:700px){.calendar-day-preview{width:min(290px,calc(100vw - 16px));max-height:min(310px,calc(100dvh - 16px))}.calendar-preview-job{min-height:49px}.calendar-preview-head .calendar-preview-close{width:40px;height:40px;min-width:40px}}
+
+/* V3.6.10 — Apple-inspired Job Calendar. Scoped to the calendar and its single portal. */
+.apple-calendar,.apple-calendar-preview{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;--cal-ink:#202724;--cal-secondary:#69736e;--cal-line:#e7ebe7;--cal-green:#365b43;--cal-art:#8a521e;--cal-delivery:#356244;color:var(--cal-ink)}
+.apple-calendar{background:#fff;border:1px solid #dfe5df;border-radius:20px;box-shadow:0 4px 16px #273d2a08;overflow:hidden}
+.apple-calendar .job-calendar-top{background:#fff;border-bottom:0;gap:10px}
+.apple-calendar-title{display:flex;align-items:center;gap:10px;min-width:0}.apple-calendar-title>div{min-width:0}.apple-calendar-icon{width:38px;height:38px;flex:none;border:1px solid #dde7dc;background:#edf4ec;display:grid;place-items:center;border-radius:12px;color:var(--cal-green)}.apple-calendar-icon svg{width:21px;height:21px;stroke-width:1.7}
+.apple-calendar .job-calendar-top h2{font-size:clamp(1.25rem,2vw,1.7rem);font-weight:690;letter-spacing:-.045em;color:var(--cal-ink);line-height:1.15;margin:0 0 4px}
+.apple-calendar .job-calendar-top p{font-size:.71rem;color:var(--cal-secondary);line-height:1.25}
+.apple-calendar .job-calendar-nav{gap:4px;padding:3px;background:#f1f3f1;border:1px solid #e6e9e6;border-radius:10px}
+.apple-calendar .job-calendar-nav .btn{background:transparent;color:var(--cal-green);box-shadow:none;border:0;border-radius:7px;font-size:.76rem;font-weight:600;min-width:30px;min-height:29px;padding:4px 8px}
+.apple-calendar .job-calendar-nav .btn:hover{background:#fff}.apple-calendar .job-calendar-nav .btn svg{width:15px;height:15px}
+.apple-calendar .job-calendar-tools{background:#fafbf9;border-top:1px solid var(--cal-line);border-bottom:1px solid var(--cal-line);gap:9px}
+.apple-calendar .job-calendar-modes{padding:3px;gap:2px;border:1px solid #e5e9e4;background:#e9ede8;border-radius:10px}
+.apple-calendar .job-calendar-modes button{border-radius:7px;color:#505f55;font-size:.72rem;font-weight:560;min-height:29px;white-space:nowrap}
+.apple-calendar .job-calendar-modes button[aria-pressed=true]{background:#fff;color:var(--cal-green);box-shadow:0 1px 4px #293e3020;font-weight:680}
+.apple-calendar .calendar-desk{color:#526056}.apple-calendar .calendar-desk select{border:1px solid #dce4dc;border-radius:8px;background:#fff;color:#384b3e;font-size:.74rem;padding:5px 7px;min-height:30px}
+.apple-calendar .calendar-closed{font-size:.7rem;color:#59645c}
+.apple-calendar .job-calendar-legend{color:#616d64;background:#fff;gap:12px;font-size:.68rem}.apple-calendar .apple-calendar-hint{color:#758078;margin-left:auto;font-size:.64rem}
+.apple-calendar .job-calendar-weekdays{background:#f6f7f5;border-top:1px solid var(--cal-line);border-bottom:1px solid var(--cal-line);font-size:.68rem;letter-spacing:.01em;color:#5f6a62;font-weight:600}
+.apple-calendar .job-calendar-weekdays span:nth-child(n+6){color:#869087}
+.apple-calendar .calendar-day{background:#fff;border-color:var(--cal-line);gap:3px;box-shadow:none;transition:background-color .12s ease}
+.apple-calendar .calendar-day:nth-child(7n+6),.apple-calendar .calendar-day:nth-child(7n){background:#fafbf9}
+.apple-calendar .calendar-day.outside{background:#f6f7f5}.apple-calendar .calendar-day.outside .calendar-day-number{color:#8c958e}
+.apple-calendar .calendar-day.selected{background:#edf4eb;box-shadow:inset 0 0 0 1.5px #75977a}
+.apple-calendar .calendar-day.preview-active{background:#f0f5ee;box-shadow:inset 0 0 0 1.5px #92ab94}
+.apple-calendar .calendar-day-number{font-weight:550;color:#303d34;font-size:.76rem}.apple-calendar .calendar-day-number>span{font-variant-numeric:tabular-nums;line-height:1;border-radius:50%}
+.apple-calendar .calendar-day.today .calendar-day-number>span{background:var(--cal-green);color:#fff;font-weight:700;box-shadow:0 1px 3px #284e3030}
+.apple-calendar .calendar-day-number small{color:#526459;background:#edf0ec;font-size:.61rem;font-weight:600;min-width:14px;padding:2px 5px;border-radius:7px}
+.apple-calendar .calendar-event{border-radius:5px;border-left-width:2px;font-weight:570;line-height:1.25}
+.apple-calendar .calendar-event.artwork{background:#fcf0df;color:var(--cal-art);border-color:#cd8c43}
+.apple-calendar .calendar-event.delivery{background:#e8f2e8;color:var(--cal-delivery);border-color:#71a078}
+.apple-calendar .calendar-event:hover{filter:brightness(.96)}
+.apple-calendar .calendar-more{font-size:.64rem;font-weight:600;color:#5b7160}
+.apple-calendar .calendar-agenda{background:#f8faf7;border-color:var(--cal-line)}
+.apple-calendar .calendar-agenda-heading{padding:0 0 10px;border-bottom:1px solid #e0e7de;align-items:flex-start}
+.apple-calendar .apple-agenda-date>.eyebrow{font-size:.6rem;letter-spacing:.09em;color:#78877b}
+.apple-agenda-day{display:flex;align-items:center;gap:8px;margin-top:5px;min-width:0}.apple-agenda-day>strong{font-size:2rem;line-height:1;font-weight:650;letter-spacing:-.05em;color:var(--cal-green);font-variant-numeric:tabular-nums}
+.apple-calendar .apple-agenda-day h3{font-size:.82rem;line-height:1.2;color:var(--cal-ink);margin:0;overflow-wrap:anywhere}.apple-agenda-day small{font-size:.67rem;color:var(--cal-secondary)}
+.apple-calendar .apple-agenda-count{background:#e7eee4;color:#49634d;font-size:.64rem;border-radius:12px;padding:4px 7px;white-space:nowrap}
+.apple-calendar .calendar-agenda-list{gap:6px}.apple-calendar .calendar-agenda-list>button{background:#fff;border:1px solid #e4eae2;border-radius:10px;box-shadow:0 1px 2px #243b2810;color:var(--cal-ink)}.apple-calendar .calendar-agenda-list>button:hover{border-color:#c5d6c4}
+.apple-calendar .calendar-agenda-kind{border:0;border-radius:6px;font-weight:650}
+.apple-calendar .apple-calendar-empty{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:20px 6px;color:#6a796c}.apple-calendar-empty svg{width:26px;height:26px;color:#8ea391}.apple-calendar-empty strong{font-size:.79rem;color:#465b4b}.apple-calendar-empty p{font-size:.68rem;line-height:1.4}
+.apple-calendar-preview{border:1px solid #dce4dc;border-radius:16px;background:#fff;box-shadow:0 12px 38px #25372b27,0 2px 8px #25372b12}
+.apple-calendar-preview .calendar-preview-head{background:#f7f9f6;border-color:#e5eae3;border-radius:16px 16px 0 0;padding:11px 12px}.apple-calendar-preview .calendar-preview-head h3{font-size:.98rem;font-weight:650;letter-spacing:-.025em;color:var(--cal-ink)}.apple-calendar-preview .calendar-preview-head span{color:#6e8071}
+.apple-calendar-preview .calendar-preview-close{border:0;background:#e9eee8;border-radius:50%;color:#5e7061;box-shadow:none}
+.apple-calendar-preview .calendar-preview-list{gap:0;padding:4px 8px}.apple-calendar-preview .calendar-preview-job{background:transparent;border:0;border-bottom:1px solid #edf1eb;border-radius:0;padding:9px 4px;align-items:flex-start}.apple-calendar-preview .calendar-preview-job:last-child{border-bottom:0}.apple-calendar-preview .calendar-preview-job.artwork{color:var(--cal-art)}.apple-calendar-preview .calendar-preview-job.delivery{color:var(--cal-delivery)}.apple-calendar-preview .calendar-preview-job strong{color:#25362a;font-weight:650}.apple-calendar-preview .calendar-preview-job:hover{background:#f3f6f1;filter:none}
+.apple-calendar-preview .calendar-preview-job>svg:last-child{color:#8d9d8f}
+@media(min-width:1024px) and (min-height:640px){
+ .apple-calendar .job-calendar-top{padding:7px 12px}.apple-calendar-icon{width:32px;height:32px;border-radius:9px}.apple-calendar-icon svg{width:18px;height:18px}.apple-calendar .job-calendar-top h2{font-size:1.25rem}.apple-calendar .job-calendar-top p{font-size:.68rem}
+ .apple-calendar .job-calendar-tools{padding:4px 12px;gap:7px}.apple-calendar .job-calendar-legend{padding:4px 12px 5px}.apple-calendar .job-calendar-weekdays{padding:5px 0}
+ .apple-calendar .calendar-day{gap:1px}.apple-calendar .calendar-day-number{min-height:20px}.apple-calendar .calendar-day-number small{padding:1px 4px}.apple-calendar .calendar-event{font-size:.63rem}.apple-calendar .calendar-agenda{padding:10px}.apple-calendar .calendar-agenda-heading{flex-direction:column;gap:5px;margin-bottom:8px;padding-bottom:8px}
+}
+@media(min-width:1024px) and (min-height:640px) and (max-height:735px){
+ .apple-calendar .job-calendar-top{padding:5px 10px}.apple-calendar .job-calendar-tools{padding:3px 10px}.apple-calendar .job-calendar-legend{padding:3px 10px}.apple-calendar .calendar-event{min-height:15px;font-size:.59rem}.apple-calendar .calendar-day-number{min-height:17px}.apple-calendar .calendar-day-number>span{width:17px;height:17px;font-size:.68rem}
+}
+@media(max-width:700px){
+ .apple-calendar{border-radius:16px}.apple-calendar .job-calendar-top{padding:12px;align-items:center;gap:8px}.apple-calendar-title{gap:6px}.apple-calendar-icon{display:none}.apple-calendar .job-calendar-top h2{font-size:1.25rem}.apple-calendar .job-calendar-top p{font-size:.68rem}
+ .apple-calendar .job-calendar-nav .btn{min-height:34px;min-width:28px;padding:4px 6px}.apple-calendar .job-calendar-tools{padding:8px 10px;gap:8px}.apple-calendar .job-calendar-modes button{min-height:34px;font-size:.71rem;padding-inline:4px}
+ .apple-calendar .job-calendar-legend{gap:6px 10px;padding:7px 10px}.apple-calendar .apple-calendar-hint{margin-left:0}.apple-calendar .calendar-day{min-height:52px;padding:2px}.apple-calendar .calendar-day-number{min-height:30px;gap:1px;font-size:.74rem}.apple-calendar .calendar-day-number small{font-size:.58rem;padding:1px 3px;min-width:10px}.apple-calendar .calendar-day-dots{gap:3px}.apple-calendar .calendar-dot{width:6px;height:6px}
+ .apple-calendar .calendar-agenda{border-top:1px solid var(--cal-line);padding:12px}.apple-calendar .calendar-agenda-list>button{min-height:49px}.apple-calendar-preview .calendar-preview-job{min-height:49px}
+}
+@media(prefers-reduced-motion:reduce){.apple-calendar .calendar-day{transition:none}}
