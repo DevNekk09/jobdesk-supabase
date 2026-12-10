@@ -1,0 +1,21 @@
+import {test,expect} from '@playwright/test';
+test('select Complete saves once and only job results use bounded scroll',async({page})=>{
+ const me={id:31,name:'Designer',email:'designer@test.invalid',role:'Designer',active:true},desk={id:50,name:'Designer',owner_user_id:31,sort_order:1};
+ const base={invoice_id:'INV',date_in:'2026-12-09',due_date:'2026-12-16',priority:'Normal',status:'Preparing Master Files',confirmed_at:'2026-12-09T01:00:00Z',space_id:50,assigned_to:31,created_at:'2026-12-09T01:00:00Z',version:1};
+ const jobs=Array.from({length:18},(_,i)=>({...base,id:i+1,name:'Scroll job '+String(i+1).padStart(2,'0')}));
+ let calls=0;await page.clock.install({time:new Date('2026-12-09T04:00:00Z')});
+ await page.route('**/api/bootstrap*',r=>r.fulfill({json:{me,users:[me],spaces:[desk],jobs,activity:[],devices:[],available_months:['2026-12'],overdue_total:0,csrf:'',hosted:true}}));
+ await page.route('**/api/jobs/1',r=>r.fulfill({json:{job:jobs[0],activity:[]}}));
+ await page.route('**/api/jobs/1/select-progress',r=>{calls++;expect(r.request().postDataJSON()).toMatchObject({status:'Set Files - Ready to Print',autoClose:true,version:1});jobs[0]={...jobs[0],status:'Completed',version:2};return r.fulfill({json:{job:jobs[0]}})});
+ await page.goto('/');
+ const mobile=page.getByRole('button',{name:'Open job spaces'});if(await mobile.isVisible())await mobile.click();
+ await page.locator('aside.sidebar').getByRole('button',{name:/All jobs/}).click();
+ const region=page.getByRole('region',{name:'Jobsheet results'});await expect(region).toBeVisible();
+ await expect(region).toHaveCSS('overflow-y','auto');
+ const size=await region.evaluate(el=>({h:el.clientHeight,s:el.scrollHeight}));expect(size.s).toBeGreaterThan(size.h);
+ await expect(page.locator('.job-panel .list-tools')).toBeVisible();
+ await region.getByRole('button',{name:'Scroll job 01',exact:true}).click();
+ await page.getByRole('radio',{name:'Complete',exact:true}).check();await page.getByRole('button',{name:'Update Progress'}).click();
+ await expect(page.getByRole('dialog')).toHaveCount(0);await expect(region.getByRole('button',{name:'Scroll job 01',exact:true})).toHaveCount(0);
+ await page.getByRole('tab',{name:/^Completed/}).click();await expect(region.getByRole('button',{name:'Scroll job 01',exact:true})).toBeVisible();expect(calls).toBe(1);
+});

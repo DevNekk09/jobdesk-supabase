@@ -240,9 +240,9 @@ async function handler(req:Request){try{
    if(j.production_status)fail('Undo production handover before changing file preparation.',409);
    if(typeof b.status!=='string'||!compactWorkflow.includes(b.status))fail('Choose a valid file preparation stage.');
    const current=compactStage(stage(j));if(b.status===current)fail('Choose a different file preparation stage.');
-   update.status=b.status;message=`File preparation: ${current} → ${b.status}`;
+   update.status=b.autoClose===true&&b.status===compactWorkflow.at(-1)?'Completed':b.status;message=update.status==='Completed'?'Design job completed':`File preparation: ${current} → ${b.status}`;
   }else if(action==='progress'&&method==='POST'){
-   role(u,['Admin','Designer']);if(!j.confirmed_at)fail('Confirm the job before updating file progress.');const current=stage(j),stages=b.compact===true?compactWorkflow:workflow,index=stages.indexOf(b.compact===true?compactStage(current):current);if(index<0||index===stages.length-1)fail('This job has no further preparation stage.');const next=stages[index+1];if(b.status!==next)fail('Update progress one stage at a time.');update.status=next;message=`${current} → ${next}`;
+   role(u,['Admin','Designer']);if(!j.confirmed_at)fail('Confirm the job before updating file progress.');const current=stage(j),stages=b.compact===true?compactWorkflow:workflow,index=stages.indexOf(b.compact===true?compactStage(current):current);if(index<0||index===stages.length-1)fail('This job has no further preparation stage.');const next=stages[index+1];if(b.status!==next)fail('Update progress one stage at a time.');if(b.autoClose===true&&j.production_status)fail('Undo production handover before changing file preparation.',409);update.status=b.autoClose===true&&b.compact===true&&next===compactWorkflow.at(-1)?'Completed':next;message=update.status==='Completed'?'Design job completed':`${current} → ${next}`;
   }else if(action==='space'&&method==='POST'){
    role(u,['Admin','Designer']);const target=await db.prepare('SELECT * FROM job_spaces WHERE id=?').bind(Number(b.space_id)).first<Row>();if(!target)fail('Job space not found.');update.space_id=target.id;if(target.owner_user_id)update.assigned_to=target.owner_user_id;message=`Moved job to ${target.name}’s Jobdesk`;
   }else if(action==='priority'&&method==='POST'){
@@ -250,7 +250,7 @@ async function handler(req:Request){try{
   }else if(action==='complete'&&method==='POST'){
    role(u,['Admin','Designer']);if(['Completed','Cancelled'].includes(j.status))fail('This job is already closed.');if(!j.confirmed_at)fail('Confirm this job before it can be completed.');if(stage(j)!==workflow[workflow.length-1])fail('Finish master and set file preparation before completing the job.');update.status='Completed';message='Design job completed';
   }else if(action==='reopen'&&method==='POST'){
-   role(u,['Admin','Designer']);if(j.status!=='Completed')fail('Only completed jobs can be reopened.');update.status=j.confirmed_at?'Set Files - Ready to Print':'Awaiting Sales';message='Reopened job';
+   role(u,['Admin','Designer']);if(j.status!=='Completed')fail('Only completed jobs can be reopened.');update.status=j.confirmed_at?(b.autoClose===true&&!j.production_status?'Preparing Master Files':'Set Files - Ready to Print'):'Awaiting Sales';message='Reopened job';
   }else if(action==='file'&&method==='POST'){
    role(u,['Admin','Designer']);if(j.status!=='Preparing Print File')fail('Start print-file preparation before updating the print-file link.');Object.assign(update,{print_file_url:link(b.print_file_url,'Print-file link'),artwork_approved:0,print_checked:0});message='Updated prepared print-file link — approval checks reset';
   }else if(action==='status'&&method==='POST'){

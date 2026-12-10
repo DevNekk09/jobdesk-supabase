@@ -184,3 +184,10 @@
 .member-active-control{display:flex;justify-content:flex-start;margin:4px 0 16px}
 .member-active-control .pill-toggle,.appearance-settings .pill-toggle{font-size:.8rem;min-height:36px;padding:7px 12px}
 @media(max-width:700px){.pill-toggle,.apple-calendar .pill-toggle.calendar-closed{min-height:36px;padding:7px 10px}.member-active-control .pill-toggle,.appearance-settings .pill-toggle{min-height:40px}}
+
+/* V3.6.15: scroll only the job results, not the surrounding controls or settings. */
+.job-panel .job-results-scroll{min-width:0;min-height:0;max-height:clamp(240px,calc(100dvh - 290px),720px);overflow:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#b7c9b6 transparent;scrollbar-gutter:stable;outline-offset:-2px}
+.job-panel .job-results-scroll:focus-visible{outline:2px solid #789b7c}
+.job-panel .job-results-scroll>.table-scroll{max-height:none;overflow:visible}
+.job-panel .job-results-scroll .v30-board.board-v368{overflow:visible}
+@media(max-width:700px){.job-panel .job-results-scroll{max-height:clamp(230px,60dvh,520px);scrollbar-gutter:auto}}
