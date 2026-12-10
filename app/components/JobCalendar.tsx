@@ -1,7 +1,7 @@
-import {useMemo,useState,useRef,useEffect,useCallback,useLayoutEffect} from 'react';
+import {useMemo,useState,useRef,useEffect,useCallback,useLayoutEffect,memo} from 'react';
 import {createPortal} from 'react-dom';
 import Icon from './Icon';
-import {calendarDays,monthShift,groupCalendarEvents,type CalendarEvent} from '../lib/job-calendar';
+import {calendarDays,monthShift,indexCalendarEvents,dayPreviewCapacity,dayPreviewCounts,type CalendarEvent} from '../lib/job-calendar';
 import {artworkPlan} from '../lib/artwork-window';
 import {date,monthLabel} from '../lib/dates';
 import type {Job,Space} from '../lib/workspace-types';
@@ -12,6 +12,17 @@ const daysOfWeek=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const weekdayFormat=new Intl.DateTimeFormat('en-GB',{weekday:'long',timeZone:'UTC'});
 const dayMonthFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',timeZone:'UTC'});
 const calendarDayDate=(d:string)=>new Date(d+'T12:00:00Z');
+const kindLabel=(kind:'artwork'|'delivery')=>kind==='artwork'?'Artwork':'Delivery';
+const EMPTY_EVENTS:CalendarEvent<Job>[]=[];
+type CellProps={day:string;label:string;events:CalendarEvent<Job>[];outside:boolean;selected:boolean;today:boolean;preview:boolean;capacity:number;onHover:(day:string,anchor:HTMLElement)=>void;onLeave:()=>void;onActivate:(day:string,anchor:HTMLElement,keyboard?:boolean)=>void;onEvent:(day:string,job:Job)=>void};
+const CalendarCell=memo(function CalendarCell({day,label,events,outside,selected,today,preview,capacity,onHover,onLeave,onActivate,onEvent}:CellProps){
+ const {visible,hidden,showMore}=dayPreviewCounts(events.length,capacity);
+ return <div data-calendar-date={day} className={'calendar-day'+(outside?' outside':'')+(selected?' selected':'')+(today?' today':'')+(preview?' preview-active':'')} onPointerEnter={e=>{if(e.pointerType==='mouse')onHover(day,e.currentTarget)}} onPointerLeave={e=>{if(e.pointerType==='mouse')onLeave()}} onClick={e=>{if(!(e.target as HTMLElement).closest('button'))onActivate(day,e.currentTarget)}}>
+  <button type="button" className="calendar-day-number" aria-label={label+' · '+events.length+' deadlines'} aria-pressed={selected} aria-current={today?'date':undefined} aria-expanded={preview} aria-controls={preview?'calendar-day-preview':undefined} onClick={e=>onActivate(day,e.currentTarget.parentElement!,e.detail===0)}><span>{Number(day.slice(-2))}</span>{events.length>0&&<small title={events.length+' deadlines — click to preview'}>{events.length}</small>}</button>
+  <div className="calendar-day-dots" aria-hidden="true">{events.some(e=>e.kind==='artwork')&&<i className="calendar-dot artwork"/>}{events.some(e=>e.kind==='delivery')&&<i className="calendar-dot delivery"/>}</div>
+  <div className="calendar-day-events">{events.slice(0,visible).map(e=><button key={e.job.id+'-'+e.kind} type="button" className={'calendar-event '+e.kind} title={kindLabel(e.kind)+': '+e.job.name} aria-label={kindLabel(e.kind)+' · '+e.job.name+' · '+label} onClick={()=>onEvent(day,e.job)}><i className={'calendar-dot '+e.kind}/>{e.urgent&&<Icon name="bolt"/>}<span>{e.job.name}</span></button>)}{showMore&&<button type="button" className="calendar-more" aria-label={'Show '+hidden+' more deadlines on '+label} onClick={e=>onActivate(day,e.currentTarget.closest<HTMLElement>('.calendar-day')!,e.detail===0)}>+{hidden} more</button>}</div>
+ </div>;
+});
 export default function JobCalendar({jobs,spaces,today,isArtworkPending,statusLabel,onOpen}:Props){
  const [month,setMonth]=useState(()=>today.slice(0,7));
  const [selected,setSelected]=useState(today);
@@ -20,12 +31,23 @@ export default function JobCalendar({jobs,spaces,today,isArtworkPending,statusLa
  const [includeClosed,setIncludeClosed]=useState(false);
  const [agendaLimit,setAgendaLimit]=useState(30);
  const [preview,setPreview]=useState<{day:string;anchor:HTMLElement;pinned:boolean;keyboard:boolean}|null>(null);
+ const gridRef=useRef<HTMLDivElement>(null);
+ const [capacity,setCapacity]=useState(2);
+ useLayoutEffect(()=>{
+  const grid=gridRef.current;if(!grid)return;
+  let frame=0;
+  const measure=()=>{const cell=grid.firstElementChild as HTMLElement|null;if(cell){const next=dayPreviewCapacity(cell.clientHeight);setCapacity(old=>old===next?old:next)}};
+  const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure)};
+  measure();const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(schedule):null;
+  observer?.observe(grid);window.addEventListener('resize',schedule);
+  return()=>{cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',schedule)};
+ },[]);
  const previewRef=useRef<HTMLDivElement>(null),leaveTimer=useRef<number|undefined>(undefined);
  const cancelLeave=useCallback(()=>{if(leaveTimer.current!==undefined){window.clearTimeout(leaveTimer.current);leaveTimer.current=undefined}},[]);
  const dismiss=useCallback((restore=false)=>{cancelLeave();if(restore)document.querySelector<HTMLButtonElement>('.calendar-day.preview-active .calendar-day-number')?.focus({preventScroll:true});setPreview(null)},[cancelLeave]);
  useEffect(()=>()=>cancelLeave(),[cancelLeave]);
- const leave=()=>{cancelLeave();leaveTimer.current=window.setTimeout(()=>{leaveTimer.current=undefined;setPreview(old=>old?.pinned?old:null)},240)};
- const hover=(day:string,anchor:HTMLElement)=>{cancelLeave();leaveTimer.current=window.setTimeout(()=>{leaveTimer.current=undefined;if(anchor.isConnected)setPreview(old=>old?.pinned?old:{day,anchor,pinned:false,keyboard:false})},100)};
+ const leave=useCallback(()=>{cancelLeave();leaveTimer.current=window.setTimeout(()=>{leaveTimer.current=undefined;setPreview(old=>old?.pinned?old:null)},240)},[cancelLeave]);
+ const hover=useCallback((day:string,anchor:HTMLElement)=>{cancelLeave();leaveTimer.current=window.setTimeout(()=>{leaveTimer.current=undefined;if(anchor.isConnected)setPreview(old=>old?.pinned?old:{day,anchor,pinned:false,keyboard:false})},120)},[cancelLeave]);
  useLayoutEffect(()=>{
   if(!preview)return;
   const position=()=>{
@@ -37,13 +59,15 @@ export default function JobCalendar({jobs,spaces,today,isArtworkPending,statusLa
    const y=Math.max(pad,Math.min(rect.top,window.innerHeight-h-pad));
    popup.style.left=x+'px';popup.style.top=y+'px';
   };
+  let frame=0;
+  const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(position)};
   position();
-  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(position):null;
+  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(schedule):null;
   if(previewRef.current)observer?.observe(previewRef.current);
   observer?.observe(preview.anchor);
-  const scroll=(e:Event)=>{if(e.target instanceof Node&&previewRef.current?.contains(e.target))return;if(preview.pinned)position();else dismiss()};
-  window.addEventListener('resize',position);window.addEventListener('scroll',scroll,true);
-  return()=>{observer?.disconnect();window.removeEventListener('resize',position);window.removeEventListener('scroll',scroll,true)};
+  const scroll=(e:Event)=>{if(e.target instanceof Node&&previewRef.current?.contains(e.target))return;if(preview.pinned)schedule();else dismiss()};
+  window.addEventListener('resize',schedule);window.addEventListener('scroll',scroll,true);
+  return()=>{cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',schedule);window.removeEventListener('scroll',scroll,true)};
  },[preview,dismiss]);
  useEffect(()=>{
   if(!preview)return;
@@ -55,30 +79,38 @@ export default function JobCalendar({jobs,spaces,today,isArtworkPending,statusLa
  },[preview,dismiss]);
  const days=useMemo(()=>calendarDays(month),[month]);
  const names=useMemo(()=>new Map(spaces.map(s=>[s.id,s.name])),[spaces]);
- const {groups,artworkCount,deliveryCount}=useMemo(()=>{
+ const labels=useMemo(()=>new Map(days.map(d=>[d,date(d)])),[days]);
+ const eventIndex=useMemo(()=>{
   const events:CalendarEvent<Job>[]=[];
-  const rangeStart=days[0],rangeEnd=days[days.length-1];
   for(const j of jobs){
-   if(j.status==='Deleted'||j.status==='Cancelled'||(!includeClosed&&j.status==='Completed')||(desk!=='all'&&String(deskId(j)??'unassigned')!==desk))continue;
+   if(j.status==='Deleted'||j.status==='Cancelled')continue;
    const urgent=j.priority==='Urgent';
-   if(mode!=='artwork'&&j.due_date>=rangeStart&&j.due_date<=rangeEnd)events.push({date:j.due_date,kind:'delivery',job:j,urgent});
-   if(mode!=='delivery'&&isArtworkPending(j)){const plan=artworkPlan(j.date_in,j.due_date);if(plan&&plan.target>=rangeStart&&plan.target<=rangeEnd)events.push({date:plan.target,kind:'artwork',job:j,urgent})}
+   events.push({date:j.due_date,kind:'delivery',job:j,urgent});
+   if(isArtworkPending(j)){const plan=artworkPlan(j.date_in,j.due_date);if(plan)events.push({date:plan.target,kind:'artwork',job:j,urgent})}
   }
+  return indexCalendarEvents(events);
+ },[jobs,isArtworkPending]);
+ const {groups,artworkCount,deliveryCount}=useMemo(()=>{
+  const groups=new Map<string,CalendarEvent<Job>[]>();
   let artworkCount=0,deliveryCount=0;
-  for(const e of events)if(e.date.startsWith(month)){if(e.kind==='artwork')artworkCount++;else deliveryCount++}
-  return {groups:groupCalendarEvents(events,days),artworkCount,deliveryCount};
- },[jobs,days,month,mode,desk,includeClosed,isArtworkPending]);
- const selectedEvents=groups.get(selected)||[];
- const pick=(day:string)=>{setSelected(day);setAgendaLimit(30);if(!day.startsWith(month))setMonth(day.slice(0,7))};
- const activateDay=(day:string,anchor:HTMLElement,keyboard=false)=>{pick(day);cancelLeave();setPreview(old=>old?.pinned&&old.day===day?null:{day,anchor,pinned:true,keyboard})};
+  for(const day of days){
+   const events=(eventIndex.get(day)||EMPTY_EVENTS).filter(e=>(mode==='both'||mode===e.kind)&&(includeClosed||e.job.status!=='Completed')&&(desk==='all'||String(deskId(e.job)??'unassigned')===desk));
+   groups.set(day,events.length?events:EMPTY_EVENTS);
+   if(day.startsWith(month))for(const e of events){if(e.kind==='artwork')artworkCount++;else deliveryCount++}
+  }
+  return {groups,artworkCount,deliveryCount};
+ },[eventIndex,days,month,mode,desk,includeClosed]);
+ const selectedEvents=groups.get(selected)||EMPTY_EVENTS;
+ const pick=useCallback((day:string)=>{setSelected(day);setAgendaLimit(30);setMonth(old=>day.startsWith(old)?old:day.slice(0,7))},[]);
+ const activateDay=useCallback((day:string,anchor:HTMLElement,keyboard=false)=>{pick(day);cancelLeave();setPreview(old=>old?.pinned&&old.day===day?null:{day,anchor,pinned:true,keyboard})},[pick,cancelLeave]);
+ const openEvent=useCallback((day:string,job:Job)=>{dismiss();pick(day);onOpen(job)},[dismiss,pick,onOpen]);
  const changeMonth=(offset:number)=>{dismiss();const next=monthShift(month,offset);setMonth(next);setSelected(next===today.slice(0,7)?today:next+'-01');setAgendaLimit(30)};
- const kindLabel=(kind:'artwork'|'delivery')=>kind==='artwork'?'Artwork':'Delivery';
  return <section className="panel job-calendar apple-calendar" aria-label="Job calendar">
   <div className="job-calendar-top"><div className="apple-calendar-title"><span className="apple-calendar-icon" aria-hidden="true"><Icon name="calendar"/></span><div><span className="eyebrow">TEAM SCHEDULE · MYT</span><h2>{monthLabel(month)}</h2><p>{artworkCount} artwork targets · {deliveryCount} delivery deadlines</p></div></div><div className="job-calendar-nav"><button type="button" className="btn small" aria-label="Previous month" onClick={()=>changeMonth(-1)}><span className="calendar-back"><Icon name="chevron"/></span></button><button type="button" className="btn small" onClick={()=>{dismiss();pick(today)}}>Today</button><button type="button" className="btn small" aria-label="Next month" onClick={()=>changeMonth(1)}><Icon name="chevron"/></button></div></div>
   <div className="job-calendar-tools"><div className="job-calendar-modes" role="group" aria-label="Calendar deadline type">{(['both','artwork','delivery'] as Mode[]).map(m=><button type="button" key={m} aria-pressed={mode===m} onClick={()=>{dismiss();setMode(m);setAgendaLimit(30)}}>{m==='both'?'All deadlines':m==='artwork'?'Artwork':'Delivery'}</button>)}</div><label className="calendar-desk"><span>Designer</span><select aria-label="Calendar designer" value={desk} onChange={e=>{dismiss();setDesk(e.target.value);setAgendaLimit(30)}}><option value="all">All designers</option><option value="unassigned">Unassigned</option>{spaces.map(s=><option key={s.id} value={String(s.id)}>{s.name}</option>)}</select></label><label className="calendar-closed"><input type="checkbox" checked={includeClosed} onChange={e=>{dismiss();setIncludeClosed(e.target.checked);setAgendaLimit(30)}}/> Show closed jobs</label></div>
   <div className="job-calendar-legend"><span><i className="calendar-dot artwork"/>Artwork target</span><span><i className="calendar-dot delivery"/>Delivery due</span><span><Icon name="bolt"/>Urgent</span><span className="apple-calendar-hint">Pending artwork only · Closed delivery optional</span></div>
   <div className="job-calendar-body"><div className="job-calendar-month"><div className="job-calendar-weekdays" aria-hidden="true">{daysOfWeek.map(d=><span key={d}>{d}</span>)}</div>
-  <div className="job-calendar-grid">{days.map(day=>{const events=groups.get(day)||[];const outside=!day.startsWith(month);return <div key={day} className={'calendar-day'+(outside?' outside':'')+(selected===day?' selected':'')+(day===today?' today':'')+(preview?.day===day?' preview-active':'')} onPointerEnter={e=>{if(e.pointerType==='mouse')hover(day,e.currentTarget)}} onPointerLeave={e=>{if(e.pointerType==='mouse')leave()}} onClick={e=>{if(!(e.target as HTMLElement).closest('button'))activateDay(day,e.currentTarget)}}><button type="button" className="calendar-day-number" aria-label={date(day)+' · '+events.length+' deadlines'} aria-pressed={selected===day} aria-current={day===today?'date':undefined} aria-expanded={preview?.day===day} aria-controls={preview?.day===day?'calendar-day-preview':undefined} onClick={e=>activateDay(day,e.currentTarget.parentElement!,e.detail===0)}><span>{Number(day.slice(-2))}</span>{events.length>0&&<small>{events.length}</small>}</button><div className="calendar-day-dots" aria-hidden="true">{events.some(e=>e.kind==='artwork')&&<i className="calendar-dot artwork"/>}{events.some(e=>e.kind==='delivery')&&<i className="calendar-dot delivery"/>}</div><div className="calendar-day-events">{events.slice(0,3).map(e=><button key={e.job.id+'-'+e.kind} type="button" className={'calendar-event '+e.kind} title={kindLabel(e.kind)+': '+e.job.name} aria-label={kindLabel(e.kind)+' · '+e.job.name+' · '+date(day)} onClick={()=>{dismiss();pick(day);onOpen(e.job)}}>{e.urgent&&<Icon name="bolt"/>}<span>{e.job.name}</span></button>)}{events.length>3&&<button type="button" className="calendar-more" onClick={e=>activateDay(day,e.currentTarget.closest<HTMLElement>('.calendar-day')!,e.detail===0)}>+{events.length-3} more</button>}</div></div>})}</div></div>
+  <div ref={gridRef} className="job-calendar-grid">{days.map(day=><CalendarCell key={day} day={day} label={labels.get(day)!} events={groups.get(day)||EMPTY_EVENTS} outside={!day.startsWith(month)} selected={selected===day} today={day===today} preview={preview?.day===day} capacity={capacity} onHover={hover} onLeave={leave} onActivate={activateDay} onEvent={openEvent}/>)}</div></div>
   <section className="calendar-agenda" aria-label="Selected day jobs"><div className="calendar-agenda-heading"><div className="apple-agenda-date"><span className="eyebrow">SELECTED DAY</span><div className="apple-agenda-day"><strong>{Number(selected.slice(-2))}</strong><div><h3>{weekdayFormat.format(calendarDayDate(selected))}</h3><small>{dayMonthFormat.format(calendarDayDate(selected))}</small></div></div></div><span className="apple-agenda-count">{selectedEvents.length} deadlines</span></div>{selectedEvents.length?<div className="calendar-agenda-list">{selectedEvents.slice(0,agendaLimit).map(e=><button key={e.job.id+'-'+e.kind} type="button" onClick={()=>{dismiss();onOpen(e.job)}}><span className={'calendar-agenda-kind '+e.kind}>{kindLabel(e.kind)}</span><span className="calendar-agenda-job"><strong>{e.job.name}</strong><small>{names.get(deskId(e.job)??-1)||'Unassigned'} · {statusLabel(e.job)}</small></span>{e.urgent&&<Icon name="bolt"/>}<Icon name="chevron"/></button>)}</div>:<div className="calendar-empty apple-calendar-empty"><Icon name="calendar"/><strong>No deadlines</strong><p>No matching deadlines for this date.</p></div>}{selectedEvents.length>agendaLimit&&<button type="button" className="btn small" onClick={()=>setAgendaLimit(n=>n+30)}>Show more ({selectedEvents.length-agendaLimit})</button>}</section></div>
  {preview&&createPortal(<div ref={previewRef} id="calendar-day-preview" className={'calendar-day-preview apple-calendar-preview'+(preview.pinned?' pinned':'')} role="region" aria-label={'Date preview '+date(preview.day)} onPointerEnter={cancelLeave} onPointerLeave={leave}>
   <header className="calendar-preview-head"><div><span>{preview.pinned?'DAY PREVIEW':'QUICK PREVIEW'}</span><h3>{weekdayFormat.format(calendarDayDate(preview.day))}, {dayMonthFormat.format(calendarDayDate(preview.day))}</h3><small>{(groups.get(preview.day)||[]).length} deadlines</small></div><button type="button" className="icon-btn calendar-preview-close" aria-label="Close date preview" onClick={()=>dismiss(preview.pinned)}><Icon name="close"/></button></header>

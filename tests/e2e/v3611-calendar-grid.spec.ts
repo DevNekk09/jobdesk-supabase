@@ -1,0 +1,25 @@
+import {test,expect} from '@playwright/test';
+test('dense calendar cells are scroll-free, all deadlines remain accessible, month navigation is local',async({page},info)=>{
+ const desktop=info.project.name==='desktop-chromium';
+ if(desktop)await page.setViewportSize({width:1280,height:720});
+ const me={id:31,name:'Designer',email:'designer@test.invalid',role:'Designer',active:true},desk={id:50,name:'Designer',owner_user_id:31,sort_order:1};
+ const base={invoice_id:'INV',date_in:'2026-12-09',due_date:'2026-12-09',priority:'Normal',status:'Confirmed',confirmed_at:'2026-12-09T01:00:00Z',space_id:50,assigned_to:31,created_at:'2026-12-09T01:00:00Z',version:1};
+ const jobs=Array.from({length:1200},(_,i)=>({...base,id:i+1,name:'Dense job '+i,...(i>=12?{date_in:'2027-02-01',due_date:'2027-02-05'}:{})}));
+ let loads=0;await page.clock.install({time:new Date('2026-12-09T04:00:00Z')});
+ await page.route('**/api/bootstrap*',r=>{loads++;return r.fulfill({json:{me,users:[me],spaces:[desk],jobs,activity:[],devices:[],available_months:['2026-12','2027-02'],overdue_total:0,csrf:'',hosted:true}})});
+ await page.goto('/');await page.locator('.calendar-shortcut').click();
+ const cal=page.getByRole('region',{name:'Job calendar'}),day=cal.getByRole('button',{name:'09/12/2026 · 24 deadlines'});
+ await expect(day).toBeVisible();
+ const cell=cal.locator('[data-calendar-date="2026-12-09"]');
+ await expect(cell.locator('.calendar-day-events')).toHaveCSS('overflow-y','hidden');
+ expect(await cell.locator('.calendar-event').count()).toBeLessThanOrEqual(3);
+ await day.click();const popup=page.getByRole('region',{name:'Date preview 09/12/2026'});
+ await expect(popup.locator('.calendar-preview-job')).toHaveCount(8);
+ await popup.getByRole('button',{name:'View all 24 deadlines'}).click();
+ await expect(cal.getByRole('region',{name:'Selected day jobs'}).locator('.calendar-agenda-list>button')).toHaveCount(24);
+ const before=loads;
+ await cal.getByRole('button',{name:'Next month'}).click();await expect(cal.getByRole('heading',{name:'January 2027'})).toBeVisible();
+ await cal.getByRole('button',{name:'Next month'}).click();await expect(cal.getByRole('heading',{name:'February 2027'})).toBeVisible();
+ await cal.getByRole('button',{name:'Today',exact:true}).click();await expect(day).toBeVisible();expect(loads).toBe(before);
+ const width=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,viewport:innerWidth}));expect(width.doc).toBeLessThanOrEqual(width.viewport+1);
+});
