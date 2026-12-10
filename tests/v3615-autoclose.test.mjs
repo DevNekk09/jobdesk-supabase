@@ -16,9 +16,10 @@ test('auto-close is atomic and opt-in for compact clients, with legacy compatibi
  assert.equal(execute('progress',{status:compact[1],compact:true,autoClose:true},{status:compact[0],confirmed_at:'yes'}).update.status,compact[1]);
  assert.ok(api.includes('WHERE id=? AND version=?'));
 });
-test('scroll boundary is limited to job panel results and settings is unchanged',()=>{
+test('original page scrolling restored while auto-close remains enabled',()=>{
  const page=read('app/page.tsx'),css=read('app/styles/workspace-v36.css');
- assert.ok(page.includes('className="job-results-scroll" role="region"'));
- assert.ok(css.includes('.job-panel .job-results-scroll{'));
+ assert.ok(!page.includes('job-results-scroll'));
+ assert.ok(!css.includes('job-results-scroll'));
+ assert.ok(page.includes('autoClose:true'));
  assert.ok(!page.includes('Close jobsheet'));
 });

@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-test('select Complete saves once and only job results use bounded scroll',async({page})=>{
+test('select Complete saves once with original page scrolling',async({page})=>{
  const me={id:31,name:'Designer',email:'designer@test.invalid',role:'Designer',active:true},desk={id:50,name:'Designer',owner_user_id:31,sort_order:1};
  const base={invoice_id:'INV',date_in:'2026-12-09',due_date:'2026-12-16',priority:'Normal',status:'Preparing Master Files',confirmed_at:'2026-12-09T01:00:00Z',space_id:50,assigned_to:31,created_at:'2026-12-09T01:00:00Z',version:1};
  const jobs=Array.from({length:18},(_,i)=>({...base,id:i+1,name:'Scroll job '+String(i+1).padStart(2,'0')}));
@@ -10,9 +10,8 @@ test('select Complete saves once and only job results use bounded scroll',async(
  await page.goto('/');
  const mobile=page.getByRole('button',{name:'Open job spaces'});if(await mobile.isVisible())await mobile.click();
  await page.locator('aside.sidebar').getByRole('button',{name:/All jobs/}).click();
- const region=page.getByRole('region',{name:'Jobsheet results'});await expect(region).toBeVisible();
- await expect(region).toHaveCSS('overflow-y','auto');
- const size=await region.evaluate(el=>({h:el.clientHeight,s:el.scrollHeight}));expect(size.s).toBeGreaterThan(size.h);
+ const region=page.locator('.job-panel');await expect(region).toBeVisible();
+ await expect(page.locator('.job-results-scroll')).toHaveCount(0);
  await expect(page.locator('.job-panel .list-tools')).toBeVisible();
  await region.getByRole('button',{name:'Scroll job 01',exact:true}).click();
  await page.getByRole('radio',{name:'Complete',exact:true}).check();await page.getByRole('button',{name:'Update Progress'}).click();
