@@ -257,8 +257,18 @@ test('extended designer sidebar scrolls independently without overflowing viewpo
  await expect(scroll).toBeVisible();
  const result=await scroll.evaluate(el=>({visible:el.clientHeight,total:el.scrollHeight}));
  expect(result.total).toBeGreaterThan(result.visible);
+ const fixed=sidebar.locator('.brand,.sidebar-caption,.sidebar-fixed-nav,.spaces-heading,.sidebar-bottom');
+ await expect(fixed).toHaveCount(5);
+ const positions=()=>fixed.evaluateAll(nodes=>nodes.map(n=>Math.round(n.getBoundingClientRect().top)));
+ const before=await positions();
  await scroll.evaluate(el=>{el.scrollTop=el.scrollHeight});
  await expect.poll(async()=>scroll.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+ expect(await positions()).toEqual(before);
+ await expect(scroll.getByRole('navigation',{name:'Workspace'})).toHaveCount(0);
+ await expect(scroll.getByRole('button',{name:/Settings/})).toHaveCount(0);
+ await expect(scroll.getByRole('navigation',{name:'Designer job spaces'})).toBeVisible();
+ const bounds=await sidebar.evaluate(el=>({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,footer:el.querySelector('.sidebar-bottom')!.getBoundingClientRect().bottom,nav:el.querySelector('.sidebar-fixed-nav')!.getBoundingClientRect().top,overflow:getComputedStyle(el).overflowY}));
+ expect(bounds.overflow).toBe('hidden');expect(bounds.footer).toBeLessThanOrEqual(bounds.bottom+1);expect(bounds.nav).toBeGreaterThanOrEqual(bounds.top);
  const size=await sidebar.evaluate(el=>(el as HTMLElement).getBoundingClientRect().width);
  expect(size).toBeGreaterThan(260);
  const pageWidth=await page.evaluate(()=>[document.documentElement.scrollWidth,window.innerWidth]);

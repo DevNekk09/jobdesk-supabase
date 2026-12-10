@@ -1,0 +1,3 @@
+# V3.6.17 — Designer-only sidebar scrolling
+
+Move Workspace navigation and Designer Jobdesks heading outside the existing sidebar-scroll element. Keep scroll ref, designer selection/reordering, collapse state and all navigation handlers. Sidebar shell clips overflow; only the designer cards area scrolls; logo, primary nav, heading, Settings and profile remain fixed. Compact chrome for short viewports. Restore original jobsheet main-page scrolling from V3.6.16. No API, database, job state or calendar changes. Existing sidebar browser test now checks fixed positions during scroll, region membership and footer bounds. Native physical devices not tested.

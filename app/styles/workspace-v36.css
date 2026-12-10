@@ -184,3 +184,29 @@
 .member-active-control{display:flex;justify-content:flex-start;margin:4px 0 16px}
 .member-active-control .pill-toggle,.appearance-settings .pill-toggle{font-size:.8rem;min-height:36px;padding:7px 12px}
 @media(max-width:700px){.pill-toggle,.apple-calendar .pill-toggle.calendar-closed{min-height:36px;padding:7px 10px}.member-active-control .pill-toggle,.appearance-settings .pill-toggle{min-height:40px}}
+
+/* V3.6.17 — fixed sidebar chrome, only designer cards scroll. */
+.sidebar{overflow:hidden;min-height:0}
+.sidebar>.brand,.sidebar>.sidebar-caption,.sidebar-fixed-nav,.sidebar-designer-section>.spaces-heading,.sidebar>.sidebar-bottom{flex:0 0 auto;min-width:0}
+.sidebar-fixed-nav{padding:0 2px}
+.sidebar-designer-section{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;overflow:hidden}
+.sidebar-designer-section>.spaces-heading{margin-inline:2px}
+.sidebar-designer-section>.sidebar-scroll{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;scroll-behavior:auto;overscroll-behavior-y:contain;padding-bottom:8px}
+.sidebar>.sidebar-bottom{min-height:0;max-height:none;overflow:visible;margin-top:0}
+@media(max-height:720px){
+ .sidebar{padding-top:15px;padding-bottom:10px}
+ .sidebar>.sidebar-caption{margin-block:10px 12px}
+ .sidebar-fixed-nav .sidebar-nav button{min-height:36px;padding-block:7px}
+ .sidebar .sidebar-designer-section>.spaces-heading{margin-top:10px;padding-top:10px}
+ .sidebar>.sidebar-bottom{padding-top:6px}
+ .sidebar>.sidebar-bottom .sidebar-settings{padding-block:8px}
+ .sidebar>.sidebar-bottom .sidebar-profile{padding-top:8px}
+}
+@media(max-height:490px){
+ .sidebar{padding-top:8px;padding-bottom:6px}
+ .sidebar>.sidebar-caption{margin-block:5px 6px}
+ .sidebar-fixed-nav .sidebar-nav button{min-height:28px;padding-block:4px}
+ .sidebar .sidebar-designer-section>.spaces-heading{margin-top:5px;padding-top:6px}
+ .sidebar>.sidebar-bottom .sidebar-settings{padding-block:5px}
+ .sidebar>.sidebar-bottom .sidebar-profile{padding-top:5px}
+}

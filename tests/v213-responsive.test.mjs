@@ -25,3 +25,10 @@ test('responsive containers support mobile, tablet and desktop without changing 
  assert.match(css,/\.sidebar-bottom\{max-height:45dvh\}/);
  assert.doesNotMatch(read('app/page.tsx'),/sidebar-production-shortcut/);
 });
+
+test('only designer cards are inside sidebar scroll region',()=>{
+ const page=read('app/page.tsx'),css=read('app/styles/workspace-v36.css');
+ assert.match(page,/<div className="sidebar-fixed-nav">/);
+ assert.match(page,/<div className="sidebar-scroll" ref=\{sidebarScrollRef\}>\{desksExpanded&&<nav className="space-nav designer-space-nav"/);
+ assert.match(css,/\.sidebar>\.sidebar-bottom\{min-height:0;max-height:none;overflow:visible/);
+});
