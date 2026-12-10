@@ -6,7 +6,7 @@ test('V3 feature paths preserve default ticket and month-scoped workspace',()=>{
  const page=read('app/page.tsx');
  assert.match(page,/v==='list'\|\|v==='board'\?v:'ticket'/);
  assert.match(page,/jobdesk-view-v3/);
- assert.match(page,/jobdeskRequest<Data>\('\/api\/bootstrap\?month=all'\)/);
+ assert.match(page,/jobdeskRequest<Data>\('\/api\/bootstrap\?month=all','GET',undefined,'',true\)/);
  assert.match(page,/if\(!utility\)return/);
  assert.match(page,/deadline==='tomorrow'&&active\(j\)&&due\(j\)===1/);
  assert.doesNotMatch(page,/productionDeadline/);
